@@ -16,7 +16,7 @@ Bảng phân quyền file đầy đủ ở [ONBOARDING.md](ONBOARDING.md).
 | Vẽ kiến trúc v1 bằng draw.io, export PNG vào `docs/` | 2 | Ảnh khớp với những gì sẽ deploy |
 | Kiểm tra quyền LabRole và khả năng dùng SNS/SQS cho thông báo Textract async | 0.5 | Ghi lại quyền thực tế và quyết định luồng hoàn tất; không dựa vào quyền IAM giả định |
 | Tạo bucket S3 chứa tài liệu, bật block public access, bật versioning | 1.5 | `aws s3api get-public-access-block` trả về 4 dòng true |
-| Sinh 3 biểu mẫu đầu tiên (1 hợp đồng, 1 đơn từ, 1 PDF nhiều trang), lưu vào `samples/` | 0.5 | Làm trước tiên trong tuần, SV2 có file để chạy Textract |
+| Sinh 3 biểu mẫu đầu tiên (1 hợp đồng, 1 đơn từ, 1 PDF nhiều trang), lưu vào `samples/` | 0.5 | Xong rồi: 3 file và `samples/ground-truth.csv` đã có, sinh lại bằng `python samples/make_samples.py` |
 | Sinh tiếp 27 biểu mẫu còn lại (hợp đồng, đơn từ), lưu vào `samples/` | 1.5 | Đủ 30 file, có cả PDF nhiều trang và ảnh scan |
 | Viết bộ câu hỏi query dạng JSON theo từng loại giấy tờ | 1.5 | File `config/query-config.json` có alias và câu hỏi cho mỗi trường |
 
@@ -28,9 +28,9 @@ Bảng phân quyền file đầy đủ ở [ONBOARDING.md](ONBOARDING.md).
 | Tạo DynamoDB table, chốt partition key `docId`, ghi thử một item bằng CLI | 2 | `aws dynamodb get-item` đọc lại được item vừa ghi |
 | Tạo Lambda khung, gắn LabRole, in thử biến môi trường | 1.5 | Function chạy được từ console |
 | Chạy thử AnalyzeDocument với Queries trên 2 đến 3 mẫu, lưu response JSON | 3 | Có file response trong repo, hiểu được cấu trúc block QUERY và QUERY_RESULT |
+| Viết worklog tuần 1 | 1.5 | Đủ 8 giờ, có bằng chứng |
 
 Chỉ task chạy thử Textract cần file mẫu của SV1. Tự viết 3 câu hỏi query ngay trong lần gọi thử, không chờ `config/query-config.json`. Ba task còn lại làm song song được.
-| Viết worklog tuần 1 | 1.5 | Đủ 8 giờ, có bằng chứng |
 
 ## Tuần 2 (11/12 - 18/12): chức năng chính chạy được
 
@@ -82,7 +82,7 @@ Chỉ task chạy thử Textract cần file mẫu của SV1. Tự viết 3 câu 
 
 | Task | Giờ | Xong khi |
 |---|---|---|
-| Gán nhãn đáp án đúng cho 30 tài liệu, lưu CSV | 2.5 | Mỗi trường có giá trị kỳ vọng |
+| Rà đáp án đúng trong `samples/ground-truth.csv`, bổ sung tài liệu mới sinh sau tuần 1 | 2.5 | Mỗi trường có giá trị kỳ vọng, không lệch với file mẫu |
 | Đo độ chính xác từng trường của Queries | 2 | Có precision, recall, confidence trung bình |
 | Chạy AnalyzeDocument FORMS trên cùng bộ tài liệu để so sánh | 2 | Có bảng so sánh số trường lấy được và độ đúng |
 | Viết phần Implementation và Testing của báo cáo, kèm biểu đồ | 2.5 | Số liệu khớp với file CSV |
@@ -106,3 +106,57 @@ Chỉ task chạy thử Textract cần file mẫu của SV1. Tự viết 3 câu 
 | Gộp AI log hai người vào form báo cáo tuần | Không còn dòng trống |
 | Đọc lại toàn bộ báo cáo, mỗi người đọc phần của người kia | Giải thích được cả bài khi vấn đáp |
 | Đóng gói thư mục `P<ProjectNo>_<ID1>_<ID2>` | Đủ 8 mục theo mục 6 của PROJECT-NOTES.md |
+
+## Phụ thuộc giữa các task
+
+Phần lớn task chạy song song được. Chỗ dưới đây là những task thật sự phải chờ, kèm cách gỡ để người kia không ngồi không.
+
+### Chốt trước khi tạo tài nguyên đầu tiên
+
+Cả nhóm dùng chung một tài khoản Learner Lab. Nếu SV1 deploy ở tài khoản của SV1 còn SV2 deploy ở tài khoản của SV2 thì tài nguyên, log và ảnh chụp bằng chứng nằm ở hai Account ID khác nhau, không ghép thành một bài được, và mỗi người chỉ thấy nửa hệ thống khi vấn đáp. Chốt tài khoản nào dùng rồi mới tạo bucket, bảng DynamoDB hay Lambda.
+
+### Tuần 1
+
+| Task | Chờ gì | Nếu chưa có thì sao |
+|---|---|---|
+| SV2 chạy thử AnalyzeDocument | 2 đến 3 file mẫu của SV1 | Đã gỡ: `samples/` có sẵn 3 file, SV2 bắt đầu được ngay |
+| SV1 kiểm tra LabRole và SNS | Không chờ ai, nhưng làm trước khi vẽ kiến trúc v1 | Không biết có dùng SNS được không thì vẽ sai luồng hoàn tất và phải vẽ lại ở tuần 2 |
+| SV1 viết `config/query-config.json` | Nên đọc response JSON của SV2 trước | Alias đặt theo phỏng đoán dễ lệch với block `QUERY` thật, parser tuần 2 phải sửa lại |
+| SV2 chốt schema DynamoDB (`docId` và các thuộc tính) | Không chờ ai | SV1 viết code ghi DynamoDB tuần 2 mà chưa biết key thì phải sửa cả hai bên. Chốt trong tuần 1, ghi vào README |
+
+### Tuần 2, tuần nhiều phụ thuộc nhất
+
+| Task | Chờ gì | Cách gỡ |
+|---|---|---|
+| SV1 dựng luồng async | Bucket S3 và file PDF nhiều trang của tuần 1, quyết định về LabRole | Đây là đường găng. Hai thứ kia phải xong trong tuần 1, không dời sang tuần 2 |
+| SV1 viết parser kèm unit test | Response JSON SV2 lưu ở tuần 1 | Chưa có thì SV1 tự gọi một lần, hoặc test bằng response giả đúng cấu trúc block |
+| SV1 ghi kết quả vào DynamoDB | Bảng và schema `docId` của SV2 | Không có bảng thì viết hàm ghi trước, chạy thử bằng bảng tạm |
+| SV2 dựng API Gateway và tích hợp Lambda | Handler Lambda của SV1 | Chốt hợp đồng request/response ngay ngày đầu tuần 2: body gửi lên, mã trạng thái, các trường trả về. SV2 dựng route với Lambda giả trả dữ liệu mẫu, nối vào handler thật khi SV1 xong |
+| SV2 làm giao diện | Cùng hợp đồng đó, và logic presigned URL do phía server sinh | Server sinh URL, client chỉ hiển thị. Không để client tự ký, vì khoá không được nằm trong trình duyệt |
+| SV2 bật CORS | API đã deploy | Làm sau khi có endpoint thật, thử bằng trình duyệt chứ không chỉ bằng curl |
+| SV2 đánh dấu confidence thấp | Ngưỡng do SV1 chốt trong code, và cách phân biệt "không tìm thấy" với "confidence bằng 0" | Thống nhất một con số ngưỡng và một quy ước trong tuần 2, cả hai dùng chung |
+| SV2 đọc log theo `docId` (tuần 3) | Định dạng log do SV1 quyết trong code | Chốt format ngay tuần 2: mỗi dòng có `docId`, bước đang chạy, thời gian |
+
+### Tuần 3
+
+| Task | Chờ gì | Cách gỡ |
+|---|---|---|
+| SV1 viết template CloudFormation hoặc SAM | Mọi tài nguyên đã tồn tại và chạy đúng | Viết template tăng dần từ giữa tuần 2 cho từng tài nguyên đã có, đừng để cuối tuần 3 viết một lần rồi dò lỗi |
+| SV2 dựng dashboard CloudWatch | Lambda của SV1 đã deploy và đang ghi log | Dashboard dựng được trước với Lambda khung có sẵn từ tuần 1 |
+| SV2 kiểm tra bảo mật | Luồng presigned URL của SV1 | Kiểm tra sau khi luồng chạy, trước đó chỉ kiểm tra được bucket private |
+| SV2 lọc Cost Explorer theo tag (tuần 4) | Tag `Project` và `Owner` gắn từ tài nguyên đầu tiên ở tuần 1 | Gắn tag ngay lúc tạo, không chờ template tuần 3. Tài nguyên tạo sớm mà thiếu tag thì chi phí sẽ không lọc ra được |
+
+### Tuần 4 và thứ tự cuối kỳ
+
+| Task | Chờ gì |
+|---|---|
+| SV1 đo độ chính xác | Pipeline chạy được, 30 file mẫu, raw JSON còn trên S3, `ground-truth.csv` đã rà |
+| SV1 chạy AnalyzeDocument FORMS để so sánh | Cùng bộ tài liệu và cùng đáp án đúng với lần đo Queries |
+| SV1 viết phần Implementation và Testing | Số liệu của chính SV1, cộng số chi phí và bảo mật của SV2 |
+| SV2 viết phần bảo mật và chi phí | Ảnh evidence của tuần 3 |
+
+Thứ tự cứng cuối kỳ: đo độ chính xác lần cuối, chụp Cost Explorer, quay video demo, rồi mới dọn dẹp. Dọn trước khi quay là mất bằng chứng, quay trước khi đo là phải quay lại.
+
+### Không phụ thuộc, làm lúc nào cũng được
+
+Viết worklog, ghi AI log, thu thập evidence, viết README, script cleanup, ghi chú Textract, đọc docs. Hai người không cần chờ nhau cho mấy việc này, làm rải trong tuần để đỡ dồn.
