@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# AWS credentials và khoá lab. Không bao giờ commit mấy file này.
+.aws/
+.env
+.env.*
+!.env.example
+labsuser.pem
+labsuser.ppk
+*.pem
+*.ppk
+
+# Build và deploy
+.aws-sam/
+cdk.out/
+node_modules/
+
+# Editor và OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
