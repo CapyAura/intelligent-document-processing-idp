@@ -16,7 +16,8 @@ Bảng phân quyền file đầy đủ ở [ONBOARDING.md](ONBOARDING.md).
 | Vẽ kiến trúc v1 bằng draw.io, export PNG vào `docs/` | 2 | Ảnh khớp với những gì sẽ deploy |
 | Kiểm tra quyền LabRole và khả năng dùng SNS/SQS cho thông báo Textract async | 0.5 | Ghi lại quyền thực tế và quyết định luồng hoàn tất; không dựa vào quyền IAM giả định |
 | Tạo bucket S3 chứa tài liệu, bật block public access, bật versioning | 1.5 | `aws s3api get-public-access-block` trả về 4 dòng true |
-| Sinh bộ 30 biểu mẫu mô phỏng (hợp đồng, đơn từ), lưu vào `samples/` | 2 | Đủ 30 file, có cả PDF nhiều trang và ảnh scan |
+| Sinh 3 biểu mẫu đầu tiên (1 hợp đồng, 1 đơn từ, 1 PDF nhiều trang), lưu vào `samples/` | 0.5 | Làm trước tiên trong tuần, SV2 có file để chạy Textract |
+| Sinh tiếp 27 biểu mẫu còn lại (hợp đồng, đơn từ), lưu vào `samples/` | 1.5 | Đủ 30 file, có cả PDF nhiều trang và ảnh scan |
 | Viết bộ câu hỏi query dạng JSON theo từng loại giấy tờ | 1.5 | File `config/query-config.json` có alias và câu hỏi cho mỗi trường |
 
 ### SV2, 9 giờ
@@ -27,6 +28,8 @@ Bảng phân quyền file đầy đủ ở [ONBOARDING.md](ONBOARDING.md).
 | Tạo DynamoDB table, chốt partition key `docId`, ghi thử một item bằng CLI | 2 | `aws dynamodb get-item` đọc lại được item vừa ghi |
 | Tạo Lambda khung, gắn LabRole, in thử biến môi trường | 1.5 | Function chạy được từ console |
 | Chạy thử AnalyzeDocument với Queries trên 2 đến 3 mẫu, lưu response JSON | 3 | Có file response trong repo, hiểu được cấu trúc block QUERY và QUERY_RESULT |
+
+Chỉ task chạy thử Textract cần file mẫu của SV1. Tự viết 3 câu hỏi query ngay trong lần gọi thử, không chờ `config/query-config.json`. Ba task còn lại làm song song được.
 | Viết worklog tuần 1 | 1.5 | Đủ 8 giờ, có bằng chứng |
 
 ## Tuần 2 (11/12 - 18/12): chức năng chính chạy được
