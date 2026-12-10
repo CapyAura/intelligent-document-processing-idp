@@ -16,8 +16,7 @@ Bảng phân quyền file đầy đủ ở [ONBOARDING.md](ONBOARDING.md).
 | Vẽ kiến trúc v1 bằng draw.io, export PNG vào `docs/` | 2 | Ảnh khớp với những gì sẽ deploy |
 | Kiểm tra quyền LabRole và khả năng dùng SNS/SQS cho thông báo Textract async | 0.5 | Ghi lại quyền thực tế và quyết định luồng hoàn tất; không dựa vào quyền IAM giả định |
 | Tạo bucket S3 chứa tài liệu, bật block public access, bật versioning | 1.5 | `aws s3api get-public-access-block` trả về 4 dòng true |
-| Sinh 3 biểu mẫu đầu tiên (1 hợp đồng, 1 đơn từ, 1 PDF nhiều trang), lưu vào `samples/` | 0.5 | Xong rồi: 3 file và `samples/ground-truth.csv` đã có, sinh lại bằng `python samples/make_samples.py` |
-| Sinh tiếp 27 biểu mẫu còn lại (hợp đồng, đơn từ), lưu vào `samples/` | 1.5 | Đủ 30 file, có cả PDF nhiều trang và ảnh scan |
+| Sinh 30 biểu mẫu mô phỏng (hợp đồng, đơn từ, có PDF nhiều trang và ảnh scan) kèm `samples/ground-truth.csv` | 2 | Xong rồi: 30 file và CSV 319 dòng, sinh lại bằng `python samples/make_samples.py` |
 | Viết bộ câu hỏi query dạng JSON theo từng loại giấy tờ | 1.5 | File `config/query-config.json` có alias và câu hỏi cho mỗi trường |
 
 ### SV2, 9 giờ
@@ -119,7 +118,7 @@ Cả nhóm dùng chung một tài khoản Learner Lab. Nếu SV1 deploy ở tài
 
 | Task | Chờ gì | Nếu chưa có thì sao |
 |---|---|---|
-| SV2 chạy thử AnalyzeDocument | 2 đến 3 file mẫu của SV1 | Đã gỡ: `samples/` có sẵn 3 file, SV2 bắt đầu được ngay |
+| SV2 chạy thử AnalyzeDocument | 2 đến 3 file mẫu của SV1 | Đã gỡ: `samples/` có sẵn đủ 30 file, SV2 bắt đầu được ngay |
 | SV1 kiểm tra LabRole và SNS | Không chờ ai, nhưng làm trước khi vẽ kiến trúc v1 | Không biết có dùng SNS được không thì vẽ sai luồng hoàn tất và phải vẽ lại ở tuần 2 |
 | SV1 viết `config/query-config.json` | Nên đọc response JSON của SV2 trước | Alias đặt theo phỏng đoán dễ lệch với block `QUERY` thật, parser tuần 2 phải sửa lại |
 | SV2 chốt schema DynamoDB (`docId` và các thuộc tính) | Không chờ ai | SV1 viết code ghi DynamoDB tuần 2 mà chưa biết key thì phải sửa cả hai bên. Chốt trong tuần 1, ghi vào README |

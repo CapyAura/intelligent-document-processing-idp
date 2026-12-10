@@ -165,6 +165,8 @@ Repo hiện là bộ tài liệu chuẩn bị dự án, chưa phải starter imp
 
 Kết luận làm việc: **đủ cơ sở để bắt đầu tuần 1 (điền thông tin, tạo repo Git, xác minh quyền, thiết kế mẫu và thử một tài liệu); chưa đủ để tuyên bố sẵn sàng triển khai end-to-end.** Ưu tiên đóng các cổng ở mục 7.2, đặc biệt xác minh quyền notification của Textract, bộ ground truth và thiết kế luồng async, trước khi chia việc code tuần 2.
 
+Cập nhật 11/12/2026: `samples/` đã có 30 biểu mẫu sinh bằng script, kèm `ground-truth.csv` 319 dòng; 10 tài liệu trong đó nhiều trang, 9 file là ảnh scan. Sinh lại bằng `python samples/make_samples.py`, seed cố định nên ra đúng bộ cũ. Repo đã push lên GitHub. Cổng 2 và cổng 3 coi như xong, còn Project No, quyền LabRole, kiến trúc v1 và query config.
+
 Tại lần rà soát ngày 10/12/2026, nếu portal xác nhận mốc 11/12/2026 thì báo cáo tuần 1 đến hạn vào ngày hôm sau trong khi repo vẫn mới là tài liệu. Xác nhận ngày/năm và yêu cầu checkpoint ngay; ghi trung thực phần đã làm, giờ thực tế và bằng chứng, không điền trước worklog hay ảnh minh chứng.
 
 ## 8. Chia việc và sở hữu file
