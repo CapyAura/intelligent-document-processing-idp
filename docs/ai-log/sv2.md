@@ -1,4 +1,4 @@
-# AI log - SV2
+# AI log - SV2: Phạm Nguyễn Vương Quốc (24110126)
 
 File này của riêng bạn, không ai sửa vào. Copy nguyên bảng vào form báo cáo tuần trên portal.
 

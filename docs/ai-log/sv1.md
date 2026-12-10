@@ -1,4 +1,4 @@
-# AI log - SV1
+# AI log - SV1: Huỳnh Thuyên Nam (24110109)
 
 Copy nguyên bảng vào form báo cáo tuần trên portal. Ghi ngay sau mỗi lần dùng AI, đừng để cuối tuần nhớ lại, vì form đòi prompt gốc.
 

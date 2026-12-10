@@ -4,12 +4,12 @@
 
 | | |
 |---|---|
-| SV1 | tên - MSSV |
-| SV2 | tên - MSSV |
+| SV1 | Huỳnh Thuyên Nam - 24110109 |
+| SV2 | Phạm Nguyễn Vương Quốc - 24110126 |
 | Project No | P\_\_\_ |
 | Region | us-east-1 |
 
-Điền tên và MSSV vào bảng trên ở buổi họp đầu tiên, dùng đúng giá trị đó cho tên thư mục nộp và tag tài nguyên.
+Dùng đúng tên và MSSV trong bảng này cho thư mục nộp `P<ProjectNo>_24110109_24110126` và cho tag `Owner` của tài nguyên. Project No còn trống, chốt với giảng viên rồi điền.
 
 ## Đọc trước khi làm
 
