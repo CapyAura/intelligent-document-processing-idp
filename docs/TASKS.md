@@ -42,7 +42,7 @@ Mỗi task có cột **Căn cứ gốc**. Mã `B` trỏ tới trích đoạn bri
 | Kiểm tra quyền LabRole và khả năng dùng SNS/SQS cho Textract async | 0.5 | [B5], [G23], [D] | Ghi quyền có thật và quyết định luồng; SNS/SQS là phương án kỹ thuật, không phải dịch vụ bắt buộc trong brief |
 | Sau khi chốt Project No, tạo bucket S3 tài liệu và gắn tag `Project`/`Owner`; kiểm tra truy cập | 1.5 | [B2], [B5], [G23], [G31], [G54] | Bucket có tags đúng; tài liệu không public. Block Public Access/versioning là lựa chọn bảo mật/khôi phục của nhóm [D] |
 | Sinh/chuẩn hóa bộ ≥30 biểu mẫu mô phỏng, có hợp đồng/đơn từ và ground truth | 2 | [B1], [B2], [D] | Đã sinh lại 30 tài liệu tiếng Anh (21 PDF, 9 JPG); CSV có 319 dòng dữ liệu + header, field là slug tiếng Anh; điều kiện benchmark đã đạt |
-| Viết query config JSON theo loại giấy tờ, có câu hỏi và alias | 1.5 | [B1], [D] | Có `config/query-config.json`; config được yêu cầu, còn alias theo cách nhóm chọn |
+| Viết query config JSON theo loại giấy tờ, có câu hỏi và alias | 1.5 | [B1], [D] | Đã có `config/query-config.json` cho 9 loại giấy tờ; `config/check_query_config.py` soát alias trùng, hạn mức query/page và độ phủ field so với `ground-truth.csv` (chạy được, kết quả OK). Còn đối chiếu alias với block `QUERY` thật sau lần chạy thử |
 
 ### SV2, 9.5 giờ
 
@@ -148,7 +148,7 @@ Khuyến nghị chốt một AWS Learner Lab account làm môi trường deploy 
 |---|---|---|
 | SV2 chạy thử AnalyzeDocument | 2 đến 3 file mẫu tiếng Anh của SV1 | Đã gỡ: `samples/` có 30 tài liệu tiếng Anh, đúng nhóm ngôn ngữ Queries/FORMS hỗ trợ; SV2 chạy thử được ngay |
 | SV1 kiểm tra LabRole và SNS | Không chờ ai, nhưng làm trước khi vẽ kiến trúc v1 | Không biết có dùng SNS được không thì vẽ sai luồng hoàn tất và phải vẽ lại ở tuần 2 |
-| SV1 viết `config/query-config.json` | Nên đọc response JSON của SV2 trước | Alias đặt theo phỏng đoán dễ lệch với block `QUERY` thật, parser tuần 2 phải sửa lại |
+| SV1 viết `config/query-config.json` | Bản v1 đã có, chưa cần chờ ai | Alias đặt theo phỏng đoán dễ lệch với block `QUERY` thật; sau lần chạy thử của SV2 phải đối chiếu lại trước khi parser tuần 2 bám vào |
 | SV2 chốt schema DynamoDB (`docId` và các thuộc tính) | Không chờ ai | SV1 viết code ghi DynamoDB tuần 2 mà chưa biết key thì phải sửa cả hai bên. Chốt trong tuần 1, ghi vào README |
 
 ### Tuần 2, tuần nhiều phụ thuộc nhất

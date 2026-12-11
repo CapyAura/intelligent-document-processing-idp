@@ -37,7 +37,7 @@ Tài liệu gốc của môn nằm trong `docs/reference/`.
 │   ├── architecture/           (tuần 1) diagram
 │   └── reference/              tài liệu môn học
 ├── samples/                    (tuần 1) 30 biểu mẫu mô phỏng tiếng Anh + ground-truth.csv
-├── config/                     (tuần 1) query-config.json
+├── config/                     (tuần 1) query-config.json + check_query_config.py
 ├── src/lambda/                 code Textract và API
 ├── src/web/                    giao diện tĩnh
 ├── infra/                      (tuần 3) CloudFormation hoặc SAM

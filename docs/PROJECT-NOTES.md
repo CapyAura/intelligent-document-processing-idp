@@ -164,13 +164,13 @@ Chỉ chốt thiết kế/code end-to-end sau khi nhóm có thể trả lời v�
 
 ## 7.3 Trạng thái repo tại 11/12/2026
 
-**Đã có:** 30 tài liệu mẫu tiếng Anh trong `samples/` (21 PDF, 9 JPG), `ground-truth.csv` (319 dòng dữ liệu + 1 header, 320 dòng vật lý), script sinh mẫu, field là slug tiếng Anh. Bộ mẫu đã qua cổng ngôn ngữ: tiếng Anh là ngôn ngữ chung duy nhất của cả Queries và FORMS.
+**Đã có:** 30 tài liệu mẫu tiếng Anh trong `samples/` (21 PDF, 9 JPG), `ground-truth.csv` (319 dòng dữ liệu + 1 header, 320 dòng vật lý), script sinh mẫu, field là slug tiếng Anh. Bộ mẫu đã qua cổng ngôn ngữ: tiếng Anh là ngôn ngữ chung duy nhất của cả Queries và FORMS. `config/query-config.json` đã có cho 9 loại giấy tờ (nhiều nhất 18 query/loại, trong hạn mức async 30); `config/check_query_config.py` chạy sạch: alias không trùng trong từng loại, không vượt hạn mức theo số trang thật trong CSV, và phủ đủ field hai chiều với ground truth.
 
-**Chưa thấy trong working tree:** `config/query-config.json`, architecture diagram, mã Lambda/API/UI, IaC, test/evidence AWS và worklog có nội dung. `Project No` vẫn là `P___`. `README.md` ghi repo đã có người/ID nhưng chưa có Project No.
+**Chưa thấy trong working tree:** architecture diagram, mã Lambda/API/UI, IaC, test/evidence AWS và worklog có nội dung. `Project No` vẫn là `P___`, hiện chưa có số. `README.md` ghi repo đã có người/ID nhưng chưa có Project No.
 
 Đã xác nhận checkout có `.git`, branch `main` theo dõi `origin/main`, remote `origin` trỏ tới `https://github.com/CapyAura/intelligent-document-processing-idp.git`. HEAD lúc rà soát là `39ecc4d` (`feat: sinh đủ 30 biểu mẫu mô phỏng và ground truth`). Năm commit hiện thấy đều cùng author `CapyCoder`/cùng email; chưa có dấu vết đóng góp Git của SV2 như yêu cầu rubric. Tạo các commit tiếp theo từ đúng tài khoản/tác giả của từng người; không giả lập hoặc đổi tác giả commit. Chưa thấy worklog tuần nào có nội dung; AI log SV2 còn trống, AI log SV1 đã ghi hỗ trợ ngày 11/12 nhưng prompt ngày 10/12 vẫn là placeholder cần thay bằng prompt nguyên văn. Thư mục `.github/modernize/.runtime/agent-hooks/` chứa hook/telemetry phục vụ extension trên máy cá nhân, không thuộc sản phẩm AWS; xác nhận nguồn gốc và loại khỏi gói nộp nếu không phải thành phần có chủ đích.
 
-Kết luận: **đủ để tiếp tục task nền và chạy thử Textract trên bộ mẫu; chưa đủ để triển khai end-to-end.** Các điểm chặn còn lại là Project No, quyền AWS/LabRole, architecture, query config và evidence.
+Kết luận: **đủ để tiếp tục task nền và chạy thử Textract trên bộ mẫu; chưa đủ để triển khai end-to-end.** Các điểm chặn còn lại là Project No, quyền AWS/LabRole, architecture, đối chiếu alias với response thật và evidence.
 
 Timeline chỉ có ngày/tháng. Nếu portal xác nhận năm 2026 thì hạn báo cáo tuần 1 là 11/12/2026 (ngày hôm nay tại lần rà soát này). Nộp tiến độ/giờ/evidence thực tế; không điền trước worklog hoặc tạo ảnh minh chứng không phản ánh AWS thật.
 
@@ -205,7 +205,7 @@ Ghi ngay sau mỗi lần dùng AI, gồm prompt nguyên văn, phần AI tạo ra
 1. Chốt Project No còn đang để `P___`; đồng thời kiểm tra commit có tên/tài khoản thật của cả hai sinh viên trước các checkpoint tiếp theo.
 2. Ghi lý do chọn tiếng Anh cho bộ mẫu (ràng buộc ngôn ngữ của Queries/FORMS) vào phần phương pháp của báo cáo và chuẩn bị trả lời khi vấn đáp. Bộ 30 file và ground truth đã sinh lại xong.
 3. Xác minh LabRole và thiết kế luồng job hoàn tất. Chọn có/không dùng VPC theo architecture và quyền thật; đừng tạo VPC/NAT chỉ vì ví dụ tuần 1.
-4. Hoàn thiện query config/architecture v1 dựa trên mẫu đã chốt.
+4. Vẽ architecture v1; query config v1 đã có, chỉ cần đối chiếu alias với block `QUERY` thật sau lần chạy pilot đầu tiên.
 5. Chạy pilot trên 2–3 mẫu tương thích, lưu response tối thiểu, rồi mới estimate chi phí benchmark toàn bộ.
 6. Theo dõi [TASKS.md](TASKS.md) để làm từng tuần; ghi worklog, AI log, tags và evidence đúng lúc.
 
