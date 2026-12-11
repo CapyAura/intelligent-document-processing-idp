@@ -1,5 +1,5 @@
 {
-  "$comment": "Query config cho bộ 30 mẫu tiếng Anh. alias phải duy nhất trong một request; field là tên cột trong samples/ground-truth.csv dùng để chấm điểm. Kiểm tra bằng: python config/check_query_config.py",
+  "$comment": "Query config cho bộ 30 mẫu tiếng Anh. alias phải duy nhất trong một request; field là tên cột trong samples/ground-truth.csv dùng để chấm điểm. Không có trường mode: sync/async do loại file quyết định chứ không do document_type. Kiểm tra bằng: python config/check_query_config.py",
   "version": 1,
   "language": "en",
   "feature_types": ["QUERIES"],
@@ -10,7 +10,6 @@
   "document_types": {
     "service-contract": {
       "files": ["service-contract-*.pdf", "service-agreement-*.pdf"],
-      "mode": "sync",
       "queries": [
         {"alias": "party_a_company_name", "field": "company_name", "text": "What is the company name of Party A, the service recipient?"},
         {"alias": "party_a_tax_id", "field": "tax_id", "text": "What is the tax ID of Party A?"},
@@ -27,7 +26,6 @@
     },
     "employment-contract": {
       "files": ["employment-contract-*.pdf"],
-      "mode": "async",
       "queries": [
         {"alias": "contract_number", "field": "contract_number", "text": "What is the contract number?"},
         {"alias": "signing_date", "field": "signing_date", "text": "When was the employment contract signed?"},
@@ -51,7 +49,6 @@
     },
     "lease-agreement": {
       "files": ["lease-agreement-*.pdf"],
-      "mode": "async",
       "queries": [
         {"alias": "contract_number", "field": "contract_number", "text": "What is the lease contract number?"},
         {"alias": "signing_date", "field": "signing_date", "text": "When was the lease agreement signed?"},
@@ -71,7 +68,6 @@
     },
     "sale-contract": {
       "files": ["sale-contract-*.pdf"],
-      "mode": "async",
       "queries": [
         {"alias": "contract_number", "field": "contract_number", "text": "What is the sale contract number?"},
         {"alias": "signing_date", "field": "signing_date", "text": "When was the sale contract signed?"},
@@ -91,7 +87,6 @@
     },
     "leave-application": {
       "files": ["leave-application-*.pdf", "leave-application-*.jpg"],
-      "mode": "sync",
       "queries": [
         {"alias": "full_name", "field": "full_name", "text": "What is the applicant's full name?"},
         {"alias": "date_of_birth", "field": "date_of_birth", "text": "What is the applicant's date of birth?"},
@@ -106,7 +101,6 @@
     },
     "staff-id-replacement": {
       "files": ["staff-id-replacement-*.pdf", "staff-id-replacement-*.jpg"],
-      "mode": "sync",
       "queries": [
         {"alias": "full_name", "field": "full_name", "text": "What is the applicant's full name?"},
         {"alias": "date_of_birth", "field": "date_of_birth", "text": "What is the applicant's date of birth?"},
@@ -119,7 +113,6 @@
     },
     "student-confirmation": {
       "files": ["student-confirmation-*.pdf", "student-confirmation-*.jpg"],
-      "mode": "sync",
       "queries": [
         {"alias": "full_name", "field": "full_name", "text": "What is the student's full name?"},
         {"alias": "date_of_birth", "field": "date_of_birth", "text": "What is the student's date of birth?"},
@@ -132,7 +125,6 @@
     },
     "payment-request": {
       "files": ["payment-request-*.pdf", "payment-request-*.jpg"],
-      "mode": "sync",
       "queries": [
         {"alias": "voucher_number", "field": "voucher_number", "text": "What is the voucher number?"},
         {"alias": "date_prepared", "field": "date_prepared", "text": "When was the voucher prepared?"},
@@ -146,7 +138,6 @@
     },
     "transfer-request": {
       "files": ["transfer-request-*.pdf", "transfer-request-*.jpg"],
-      "mode": "sync",
       "queries": [
         {"alias": "full_name", "field": "full_name", "text": "What is the employee's full name?"},
         {"alias": "date_of_birth", "field": "date_of_birth", "text": "What is the employee's date of birth?"},

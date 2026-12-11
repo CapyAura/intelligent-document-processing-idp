@@ -56,13 +56,16 @@ def main():
             errors.append(f"{doc_type}: alias trung {sorted(dupes)}")
 
         max_page = max(gt_pages[f] for f in files)
+        # Mode do loai file quyet dinh, khong do document_type: file chi gom PDF
+        # thi di async (30 query/trang), co anh thi phai chiu han muc sync (15).
+        all_pdf = all(Path(n).suffix.lower() == ".pdf" for n in files)
         limit = limits[
-            "max_queries_per_page_async" if spec["mode"] == "async"
+            "max_queries_per_page_async" if all_pdf
             else "max_queries_per_page_sync"
         ]
         if len(aliases) > limit:
             errors.append(
-                f"{doc_type}: {len(aliases)} query > {limit} ({spec['mode']}, toi da {max_page} trang)"
+                f"{doc_type}: {len(aliases)} query > {limit} (toi da {max_page} trang)"
             )
 
         csv_fields = set().union(*(gt_fields[f] for f in files))
@@ -76,7 +79,7 @@ def main():
 
         print(
             f"{doc_type:20} files={len(files):2} pages<={max_page} "
-            f"queries={len(aliases):2}/{limit} {spec['mode']:5} fields={len(config_fields)}"
+            f"queries={len(aliases):2}/{limit} fields={len(config_fields)}"
         )
 
     uncovered = set(gt_fields) - set(seen)
