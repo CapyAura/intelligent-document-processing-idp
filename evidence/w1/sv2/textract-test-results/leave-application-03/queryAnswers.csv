@@ -1,0 +1,4 @@
+'Page number,'Query,'Answer,'Alias,'Confidence Score % (Query answer)
+"'1","'What is the applicant's full name?","'John Wilson","'APPLICANT_NAME","'99.00000000"
+"'1","'How many days of leave are requested?","'2 days","'LEAVE_DAYS","'71.00000000"
+"'1","'What is the leave start date?","'12/18/2026","'LEAVE_START_DATE","'99.00000000"

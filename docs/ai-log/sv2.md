@@ -13,6 +13,12 @@ File này của riêng bạn, không ai sửa vào. Copy nguyên bảng vào for
 |---|---|---|---|---|---|
 | | | | | | |
 
+Cách tải và cài đặt AWS CLI phiên bản 2 trên Windows.
+Code để thêm một test item vào bảng DynamoDB idp-documents để kiểm tra bảng đã hoạt động.
+Code kiểm thử để ghi một item có mã TEST-LAMBDA-001 vào DynamoDB table idp-documents.
+Cách sử dụng Amazon Textract Bulk Document Uploader để kiểm thử AnalyzeDocument với Queries trên 2–3 biểu mẫu mô phỏng.
+
+
 ## Tuần 2 (11/12 - 18/12)
 
 | Ngày | Công cụ / model | Prompt | Phần AI tạo ra | Đã sửa gì, kiểm tra thế nào | Commit |
