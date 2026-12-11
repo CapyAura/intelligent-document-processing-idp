@@ -1,17 +1,22 @@
-"""Sinh biểu mẫu mô phỏng cho Textract.
+"""Generate simulated forms for Textract.
 
-Chạy: python samples/make_samples.py
-Xuất ra 30 file trong samples/ và bảng đáp án ground-truth.csv.
+Run: python samples/make_samples.py
+Writes 30 files into samples/ and ground-truth.csv.
 
-Thêm biểu mẫu mới: thêm một dict vào DATA. Mỗi dict có "file", "format",
-"scan" (True để lưu JPEG cho giống bản scan) và "pages" (danh sách trang).
-Mỗi trang là danh sách block: ("h1", text), ("h2", text), ("p", text),
-("kv", nhãn, giá trị), ("gap", px), ("sig", chức danh).
+All form content is English. That keeps the corpus inside the language
+groups AWS lists for both AnalyzeDocument Queries (Category 1) and
+Forms (Category 2), so the same files can be used for the benchmark.
 
-27 file còn lại do build_docs() sinh từ DATA mẫu ở dưới, seed cố định nên
-chạy lại cho ra đúng bộ file và CSV cũ.
+To add a form, append a dict to DATA. Each dict has "file", "format" and
+"pages" (a list of pages). Each page is a list of blocks:
+("h1", text), ("h2", text), ("p", text), ("kv", label, value),
+("gap", px), ("sig", title).
 
-Chỉ dùng dữ liệu tự bịa. Không đưa giấy tờ thật vào đây.
+The other 27 files are produced by build_docs() from the templates below.
+The seed is fixed, so running the script again rebuilds the same files
+and the same CSV.
+
+Use invented data only. Do not put real personal documents here.
 """
 
 import csv
@@ -21,7 +26,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 DPI = 150
-W, H = 1240, 1754  # A4 tại 150 dpi
+W, H = 1240, 1754  # A4 at 150 dpi
 MARGIN = 110
 INK = (25, 25, 25)
 PAPER = (252, 251, 248)
@@ -30,443 +35,467 @@ HERE = Path(__file__).parent
 
 DATA = [
     {
-        "file": "hop-dong-01.pdf",
+        "file": "service-agreement-01.pdf",
         "pages": [
             [
-                ("h1", "HỢP ĐỒNG CUNG CẤP DỊCH VỤ SỐ 01/2026/HĐ"),
-                ("p", "Hôm nay, ngày 05 tháng 12 năm 2026, tại Thành phố Hồ Chí Minh, "
-                      "hai bên gồm:"),
-                ("h2", "BÊN A (BÊN THUÊ DỊCH VỤ)"),
-                ("kv", "Tên công ty:", "CÔNG TY TNHH THƯƠNG MẠI MINH PHÁT"),
-                ("kv", "Mã số thuế:", "0312456789"),
-                ("kv", "Địa chỉ:", "128 Nguyễn Thị Minh Khai, Quận 3, TP. Hồ Chí Minh"),
-                ("kv", "Người đại diện:", "Trần Quốc Hưng"),
-                ("h2", "BÊN B (BÊN CUNG CẤP DỊCH VỤ)"),
-                ("kv", "Tên công ty:", "CÔNG TY CỔ PHẦN GIẢI PHÁP SỐ TÍN THÀNH"),
-                ("kv", "Mã số thuế:", "0309876543"),
-                ("kv", "Địa chỉ:", "45 Lê Văn Việt, TP. Thủ Đức, TP. Hồ Chí Minh"),
-                ("kv", "Người đại diện:", "Lê Thị Mai Hương"),
-                ("h2", "ĐIỀU 1. NỘI DUNG DỊCH VỤ"),
-                ("p", "Bên B cung cấp cho Bên A dịch vụ số hoá và lưu trữ hồ sơ giấy tờ, "
-                      "số lượng ước tính 12.000 trang mỗi tháng."),
-                ("h2", "ĐIỀU 2. GIÁ TRỊ HỢP ĐỒNG VÀ PHƯƠNG THỨC THANH TOÁN"),
-                ("kv", "Tổng giá trị hợp đồng:", "180.000.000 đồng"),
-                ("kv", "Thời hạn hợp đồng:", "12 tháng, từ ngày 05/12/2026"),
-                ("kv", "Ngày thanh toán:", "Ngày 25 hàng tháng"),
-                ("h2", "ĐIỀU 3. CAM KẾT CỦA HAI BÊN"),
-                ("p", "Hai bên cam kết thực hiện đúng các điều khoản đã thoả thuận. "
-                      "Mọi tranh chấp được giải quyết trước hết bằng thương lượng."),
+                ("h1", "SERVICE AGREEMENT NO. 01/2026"),
+                ("p", "This agreement is made on December 5, 2026 in Ho Chi Minh City "
+                      "by and between:"),
+                ("h2", "PARTY A (SERVICE RECIPIENT)"),
+                ("kv", "Company name:", "MINH PHAT TRADING COMPANY LIMITED"),
+                ("kv", "Tax ID:", "0312456789"),
+                ("kv", "Address:", "128 Nguyen Thi Minh Khai Street, District 3, "
+                                   "Ho Chi Minh City"),
+                ("kv", "Authorized representative:", "Daniel Foster"),
+                ("h2", "PARTY B (SERVICE PROVIDER)"),
+                ("kv", "Company name:", "TIN THANH DIGITAL SOLUTIONS JOINT STOCK COMPANY"),
+                ("kv", "Tax ID:", "0309876543"),
+                ("kv", "Address:", "45 Le Van Viet Street, Thu Duc City, Ho Chi Minh City"),
+                ("kv", "Authorized representative:", "Michael Chen"),
+                ("h2", "ARTICLE 1. SCOPE OF SERVICES"),
+                ("p", "Party B shall provide Party A with document digitization and "
+                      "archiving services for an estimated volume of 12,000 pages "
+                      "per month."),
+                ("h2", "ARTICLE 2. CONTRACT VALUE AND PAYMENT TERMS"),
+                ("kv", "Total contract value:", "USD 180,000"),
+                ("kv", "Contract term:", "12 months from December 5, 2026"),
+                ("kv", "Payment date:", "Day 25 of each month"),
+                ("h2", "ARTICLE 3. COMMITMENTS OF THE PARTIES"),
+                ("p", "Both parties agree to perform all terms set out in this "
+                      "agreement. Any dispute shall first be resolved through "
+                      "negotiation."),
                 ("gap", 40),
-                ("sig", "ĐẠI DIỆN BÊN A"),
-                ("sig", "ĐẠI DIỆN BÊN B"),
+                ("sig", "REPRESENTATIVE OF PARTY A"),
+                ("sig", "REPRESENTATIVE OF PARTY B"),
             ]
         ],
     },
     {
-        "file": "don-de-nghi-01.jpg",
+        "file": "staff-id-replacement-01.jpg",
         "scan": True,
         "pages": [
             [
-                ("h1", "ĐƠN ĐỀ NGHỊ CẤP LẠI THẺ CÁN BỘ"),
-                ("p", "Kính gửi: Phòng Tổ chức - Hành chính"),
-                ("kv", "Họ và tên:", "Nguyễn Văn An"),
-                ("kv", "Ngày sinh:", "12/03/1995"),
-                ("kv", "Số CCCD:", "079203001234"),
-                ("kv", "Đơn vị công tác:", "Khoa Công nghệ Thông tin"),
-                ("kv", "Chức vụ:", "Giảng viên"),
-                ("kv", "Số điện thoại:", "0903 456 789"),
-                ("h2", "LÝ DO ĐỀ NGHỊ"),
-                ("p", "Tôi làm mất thẻ cán bộ vào ngày 02/12/2026 trong lúc di chuyển "
-                      "giữa hai cơ sở. Nay tôi làm đơn này đề nghị Nhà trường cấp lại thẻ."),
-                ("h2", "HỒ SƠ KÈM THEO"),
-                ("p", "1. Đơn trình báo mất thẻ có xác nhận của đơn vị."),
-                ("p", "2. Ảnh thẻ 3x4 còn thời hạn sử dụng."),
+                ("h1", "APPLICATION FOR STAFF ID CARD REPLACEMENT"),
+                ("p", "To: Human Resources Department"),
+                ("kv", "Full name:", "Emily Carter"),
+                ("kv", "Date of birth:", "03/12/1995"),
+                ("kv", "ID number:", "079203001234"),
+                ("kv", "Department:", "Faculty of Information Technology"),
+                ("kv", "Position:", "Lecturer"),
+                ("kv", "Phone number:", "0903 456 789"),
+                ("h2", "REASON FOR APPLICATION"),
+                ("p", "I lost my staff ID card on December 2, 2026 while traveling "
+                      "between campuses. I respectfully request the University to "
+                      "issue a replacement card."),
+                ("h2", "ATTACHED DOCUMENTS"),
+                ("p", "1. Loss report confirmed by the department."),
+                ("p", "2. A valid 3x4 cm portrait photo."),
                 ("gap", 50),
-                ("kv", "Ngày đề nghị:", "07/12/2026"),
-                ("sig", "Người làm đơn"),
+                ("kv", "Application date:", "12/07/2026"),
+                ("sig", "Applicant"),
             ]
         ],
     },
     {
-        "file": "hop-dong-thue-mat-bang-01.pdf",
+        "file": "lease-agreement-01.pdf",
         "pages": [
             [
-                ("h1", "HỢP ĐỒNG THUÊ MẶT BẰNG KINH DOANH"),
-                ("kv", "Số hợp đồng:", "MB-2026-0147"),
-                ("kv", "Ngày ký:", "20/11/2026"),
-                ("h2", "BÊN CHO THUÊ"),
-                ("kv", "Họ và tên:", "Phạm Thị Kim Ngân"),
-                ("kv", "Số CCCD:", "079188005678"),
-                ("kv", "Địa chỉ:", "220 Cách Mạng Tháng Tám, Quận 10, TP. Hồ Chí Minh"),
-                ("h2", "BÊN THUÊ"),
-                ("kv", "Tên hộ kinh doanh:", "HỘ KINH DOANH CÀ PHÊ BÌNH MINH"),
-                ("kv", "Mã số thuế:", "8123456789-001"),
-                ("kv", "Người đại diện:", "Đỗ Văn Toàn"),
-                ("h2", "ĐIỀU 1. TÀI SẢN THUÊ"),
-                ("p", "Bên cho thuê đồng ý cho bên thuê sử dụng mặt bằng tầng trệt tại địa chỉ "
-                      "trên, diện tích 45 mét vuông, thời gian thuê 24 tháng."),
+                ("h1", "COMMERCIAL PREMISES LEASE AGREEMENT"),
+                ("kv", "Contract number:", "MB-2026-0147"),
+                ("kv", "Signing date:", "11/20/2026"),
+                ("h2", "LESSOR"),
+                ("kv", "Full name:", "Sophia Nguyen"),
+                ("kv", "ID number:", "079188005678"),
+                ("kv", "Address:", "220 Cach Mang Thang Tam Street, District 10, "
+                                   "Ho Chi Minh City"),
+                ("h2", "LESSEE"),
+                ("kv", "Business name:", "BINH MINH COFFEE"),
+                ("kv", "Tax ID:", "8123456789-001"),
+                ("kv", "Authorized representative:", "David Tran"),
+                ("h2", "ARTICLE 1. LEASED PREMISES"),
+                ("p", "The lessor agrees to let the lessee use the ground floor at "
+                      "the above address, with an area of 45 square meters, for a "
+                      "lease term of 24 months."),
             ],
             [
-                ("h2", "ĐIỀU 2. GIÁ THUÊ VÀ ĐẶT CỌC"),
-                ("kv", "Tiền thuê mỗi tháng:", "22.000.000 đồng"),
-                ("kv", "Tiền đặt cọc:", "44.000.000 đồng"),
-                ("kv", "Ngày trả tiền thuê:", "Ngày 05 hàng tháng"),
-                ("p", "Tiền đặt cọc được trả lại sau khi hết hạn hợp đồng và bên thuê đã "
-                      "bàn giao mặt bằng nguyên trạng."),
-                ("h2", "ĐIỀU 3. THỜI HẠN HỢP ĐỒNG"),
-                ("kv", "Bắt đầu:", "01/12/2026"),
-                ("kv", "Kết thúc:", "30/11/2028"),
-                ("p", "Trước khi hết hạn 60 ngày, hai bên thương lượng việc gia hạn."),
+                ("h2", "ARTICLE 2. RENT AND DEPOSIT"),
+                ("kv", "Monthly rent:", "USD 2,200"),
+                ("kv", "Deposit:", "USD 4,400"),
+                ("kv", "Rent payment date:", "Day 5 of each month"),
+                ("p", "The deposit shall be refunded after the lease term ends and "
+                      "the lessee has returned the premises in their original "
+                      "condition."),
+                ("h2", "ARTICLE 3. LEASE TERM"),
+                ("kv", "Start date:", "12/01/2026"),
+                ("kv", "End date:", "11/30/2028"),
+                ("p", "At least 60 days before expiration, both parties shall "
+                      "negotiate an extension."),
             ],
             [
-                ("h2", "ĐIỀU 4. QUYỀN VÀ NGHĨA VỤ CỦA BÊN THUÊ"),
-                ("p", "Bên thuê tự trang bị cơ sở vật chất kinh doanh, không được tự ý sửa "
-                      "kết cấu công trình khi chưa có văn bản đồng ý của bên cho thuê."),
-                ("h2", "ĐIỀU 5. CHẤM DỨT HỢP ĐỒNG"),
-                ("p", "Hợp đồng chấm dứt khi một bên vi phạm nghĩa vụ đã thoả thuận mà không "
-                      "khắc phục trong 15 ngày kể từ khi nhận thông báo bằng văn bản."),
+                ("h2", "ARTICLE 4. RIGHTS AND OBLIGATIONS OF THE LESSEE"),
+                ("p", "The lessee shall equip the business premises at its own "
+                      "expense and may not alter the structure of the building "
+                      "without the lessor's written consent."),
+                ("h2", "ARTICLE 5. TERMINATION"),
+                ("p", "This agreement terminates if either party breaches its "
+                      "obligations and fails to remedy the breach within 15 days "
+                      "of receiving written notice."),
                 ("gap", 60),
-                ("sig", "BÊN CHO THUÊ"),
-                ("sig", "BÊN THUÊ"),
+                ("sig", "LESSOR"),
+                ("sig", "LESSEE"),
             ],
         ],
     },
 ]
 
 
-HO = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Vũ", "Đặng", "Bùi", "Đỗ", "Ngô", "Phan", "Trịnh"]
-DEM_NAM = ["Văn", "Quốc", "Minh", "Hữu", "Đức", "Tuấn", "Thành", "Bảo", "Công"]
-DEM_NU = ["Thị", "Ngọc", "Thu", "Kim", "Mai", "Thanh", "Hồng", "Diệu"]
-TEN_NAM = ["An", "Bình", "Cường", "Dũng", "Hải", "Hưng", "Khánh", "Long", "Nam",
-           "Phúc", "Sơn", "Tâm", "Trung", "Vinh", "Toàn"]
-TEN_NU = ["Anh", "Chi", "Dung", "Hà", "Hằng", "Lan", "Linh", "Mai", "Nga", "Ngân",
-          "Thảo", "Trang", "Yến", "Hương"]
-DUONG = ["Nguyễn Thị Minh Khai", "Lê Văn Việt", "Cách Mạng Tháng Tám", "Điện Biên Phủ",
-         "Hai Bà Trưng", "Võ Văn Tần", "Nguyễn Trãi", "Lý Thường Kiệt", "Trần Hưng Đạo",
-         "Phan Xích Long", "Nguyễn Văn Cừ", "Bạch Đằng"]
-QUAN = ["Quận 1", "Quận 3", "Quận 5", "Quận 10", "Quận Bình Thạnh", "Quận Phú Nhuận",
-        "Quận Tân Bình", "TP. Thủ Đức"]
-CONG_TY = ["THƯƠNG MẠI MINH PHÁT", "GIẢI PHÁP SỐ TÍN THÀNH", "XÂY DỰNG HÒA BÌNH",
-           "VẬN TẢI ĐÔNG DƯƠNG", "CƠ KHÍ NAM VIỆT", "THỰC PHẨM AN KHANG",
-           "TƯ VẤN LUẬT HÙNG VƯƠNG", "DU LỊCH BIỂN XANH", "CÔNG NGHỆ ĐẠI VIỆT",
-           "IN ẤN SÀI GÒN"]
-HO_KINH_DOANH = ["CÀ PHÊ BÌNH MINH", "TẠP HÓA PHƯƠNG NAM", "NHÀ THUỐC AN TÂM",
-                 "QUÁN ĂN CÔ BA", "TIỆM VÀNG KIM LONG", "CỬA HÀNG VẢI THỦY TIÊN"]
-DON_VI = ["Phòng Tổ chức - Hành chính", "Phòng Kế toán", "Phòng Kinh doanh",
-          "Khoa Công nghệ Thông tin", "Trung tâm Đào tạo thường xuyên", "Phòng Kỹ thuật"]
-KHOA = ["Công nghệ Thông tin", "Cơ khí Chế tạo máy", "Điện - Điện tử",
-        "Kinh tế", "Ngoại ngữ", "Xây dựng"]
+LAST_NAMES = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Miller",
+              "Davis", "Wilson", "Anderson", "Taylor", "Thomas", "Moore"]
+MALE_NAMES = ["James", "Daniel", "Michael", "David", "Robert", "John",
+              "William", "Richard", "Joseph", "Thomas", "Christopher", "Andrew"]
+FEMALE_NAMES = ["Emily", "Sarah", "Jessica", "Ashley", "Olivia", "Sophia",
+                "Emma", "Grace", "Chloe", "Hannah", "Laura", "Rachel"]
+STREETS = ["Nguyen Thi Minh Khai", "Le Van Viet", "Cach Mang Thang Tam",
+           "Dien Bien Phu", "Hai Ba Trung", "Vo Van Tan", "Nguyen Trai",
+           "Ly Thuong Kiet", "Tran Hung Dao", "Phan Xich Long",
+           "Nguyen Van Cu", "Bach Dang"]
+DISTRICTS = ["District 1", "District 3", "District 5", "District 10",
+             "Binh Thanh District", "Phu Nhuan District",
+             "Tan Binh District", "Thu Duc City"]
+COMPANIES = ["MINH PHAT TRADING", "TIN THANH DIGITAL SOLUTIONS",
+             "HOA BINH CONSTRUCTION", "DONG DUONG LOGISTICS",
+             "NAM VIET MECHANICAL", "AN KHANG FOODS",
+             "HUNG VUONG LEGAL CONSULTING", "BLUE SEA TRAVEL",
+             "DAI VIET TECHNOLOGY", "SAIGON PRINTING"]
+BUSINESSES = ["BINH MINH COFFEE", "PHUONG NAM GROCERY", "AN TAM PHARMACY",
+              "CO BA RESTAURANT", "KIM LONG JEWELRY", "THUY TIEN FABRIC SHOP"]
+DEPARTMENTS = ["Human Resources Department", "Accounting Department",
+               "Sales Department", "Faculty of Information Technology",
+               "Continuing Education Center", "Engineering Department"]
+FACULTIES = ["Information Technology", "Mechanical Engineering",
+             "Electrical and Electronics Engineering", "Economics",
+             "Foreign Languages", "Civil Engineering"]
 
 
-def ngay(rng, y1=2026, y2=2026):
-    return f"{rng.randrange(1, 29):02d}/{rng.randrange(1, 13):02d}/{rng.randrange(y1, y2 + 1)}"
+def date_str(rng, y1=2026, y2=2026):
+    return f"{rng.randrange(1, 13):02d}/{rng.randrange(1, 29):02d}/{rng.randrange(y1, y2 + 1)}"
 
 
-def tien(rng, lo, hi):
-    return f"{rng.randrange(lo // 100000, hi // 100000) * 100000:,}".replace(",", ".") + " đồng"
+def money(rng, lo, hi):
+    return f"USD {rng.randrange(lo // 1000, hi // 1000) * 1000:,}"
 
 
-def nguoi(rng):
-    nu = rng.random() < 0.5
-    ten = (f"{rng.choice(HO)} {rng.choice(DEM_NU if nu else DEM_NAM)} "
-           f"{rng.choice(TEN_NU if nu else TEN_NAM)}")
+def person(rng):
+    female = rng.random() < 0.5
+    name = (f"{rng.choice(FEMALE_NAMES if female else MALE_NAMES)} "
+            f"{rng.choice(LAST_NAMES)}")
     return {
-        "ten": ten,
-        "sinh": ngay(rng, 1975, 2005),
-        "cccd": "079" + "".join(str(rng.randrange(10)) for _ in range(9)),
-        "dc": f"{rng.randrange(1, 400)} {rng.choice(DUONG)}, {rng.choice(QUAN)}, TP. Hồ Chí Minh",
-        "sdt": f"09{rng.randrange(10, 100)} {rng.randrange(100, 1000)} {rng.randrange(100, 1000)}",
+        "name": name,
+        "dob": date_str(rng, 1975, 2005),
+        "id_number": "079" + "".join(str(rng.randrange(10)) for _ in range(9)),
+        "address": (f"{rng.randrange(1, 400)} {rng.choice(STREETS)}, "
+                    f"{rng.choice(DISTRICTS)}, Ho Chi Minh City"),
+        "phone": (f"09{rng.randrange(10, 100)} {rng.randrange(100, 1000)} "
+                  f"{rng.randrange(100, 1000)}"),
     }
 
 
-def cong_ty(rng, ho_kinh_doanh=False):
-    if ho_kinh_doanh:
-        ten = "HỘ KINH DOANH " + rng.choice(HO_KINH_DOANH)
-        mst = f"{rng.randrange(1000000000, 9999999999)}-001"
+def company(rng, sole_proprietor=False):
+    if sole_proprietor:
+        name = rng.choice(BUSINESSES)
+        tax_id = f"{rng.randrange(1000000000, 9999999999)}-001"
     else:
-        ten = rng.choice(["CÔNG TY TNHH ", "CÔNG TY CỔ PHẦN "]) + rng.choice(CONG_TY)
-        mst = str(rng.randrange(1000000000, 9999999999))
+        name = f"{rng.choice(COMPANIES)} {rng.choice(['COMPANY LIMITED', 'JOINT STOCK COMPANY'])}"
+        tax_id = str(rng.randrange(1000000000, 9999999999))
     return {
-        "ten": ten,
-        "mst": mst,
-        "dc": f"{rng.randrange(1, 400)} {rng.choice(DUONG)}, {rng.choice(QUAN)}, TP. Hồ Chí Minh",
-        "dai_dien": nguoi(rng)["ten"],
+        "name": name,
+        "tax_id": tax_id,
+        "address": (f"{rng.randrange(1, 400)} {rng.choice(STREETS)}, "
+                    f"{rng.choice(DISTRICTS)}, Ho Chi Minh City"),
+        "representative": person(rng)["name"],
     }
 
 
-def khoi_cong_ty(title, r):
+def company_block(title, r):
     return [("h2", title),
-            ("kv", "Tên công ty:", r["ten"]),
-            ("kv", "Mã số thuế:", r["mst"]),
-            ("kv", "Địa chỉ:", r["dc"]),
-            ("kv", "Người đại diện:", r["dai_dien"])]
+            ("kv", "Company name:", r["name"]),
+            ("kv", "Tax ID:", r["tax_id"]),
+            ("kv", "Address:", r["address"]),
+            ("kv", "Authorized representative:", r["representative"])]
 
 
-def hd_dich_vu(rng):
-    a, b = cong_ty(rng), cong_ty(rng)
+def service_contract(rng):
+    a, b = company(rng), company(rng)
     page = [
-        ("h1", f"HỢP ĐỒNG CUNG CẤP DỊCH VỤ SỐ {rng.randrange(10, 99)}/2026/HĐ"),
-        ("p", f"Hôm nay, ngày {ngay(rng)}, tại Thành phố Hồ Chí Minh, hai bên gồm:"),
-        *khoi_cong_ty("BÊN A (BÊN THUÊ DỊCH VỤ)", a),
-        *khoi_cong_ty("BÊN B (BÊN CUNG CẤP DỊCH VỤ)", b),
-        ("h2", "ĐIỀU 1. NỘI DUNG DỊCH VỤ"),
-        ("p", "Bên B cung cấp cho Bên A dịch vụ "
-              f"{rng.choice(['số hoá hồ sơ', 'in ấn tài liệu', 'vệ sinh văn phòng', 'bảo trì máy tính', 'vận chuyển hàng hoá'])}, "
-              f"khối lượng ước tính {rng.randrange(2, 40)}.000 đơn vị mỗi tháng."),
-        ("h2", "ĐIỀU 2. GIÁ TRỊ HỢP ĐỒNG VÀ PHƯƠNG THỨC THANH TOÁN"),
-        ("kv", "Tổng giá trị hợp đồng:", tien(rng, 50_000_000, 600_000_000)),
-        ("kv", "Thời hạn hợp đồng:", f"{rng.choice([6, 12, 18, 24])} tháng, từ ngày {ngay(rng)}"),
-        ("kv", "Ngày thanh toán:", f"Ngày {rng.randrange(1, 29)} hàng tháng"),
-        ("h2", "ĐIỀU 3. CAM KẾT CỦA HAI BÊN"),
-        ("p", "Hai bên cam kết thực hiện đúng các điều khoản đã thoả thuận. "
-              "Mọi tranh chấp được giải quyết trước hết bằng thương lượng."),
+        ("h1", f"SERVICE AGREEMENT NO. {rng.randrange(10, 99)}/2026"),
+        ("p", f"This agreement is made on {date_str(rng)} in Ho Chi Minh City "
+              "by and between:"),
+        *company_block("PARTY A (SERVICE RECIPIENT)", a),
+        *company_block("PARTY B (SERVICE PROVIDER)", b),
+        ("h2", "ARTICLE 1. SCOPE OF SERVICES"),
+        ("p", "Party B shall provide Party A with "
+              f"{rng.choice(['document digitization', 'printing services', 'office cleaning', 'computer maintenance', 'freight transportation'])} "
+              f"services for an estimated volume of {rng.randrange(2, 40)},000 units per month."),
+        ("h2", "ARTICLE 2. CONTRACT VALUE AND PAYMENT TERMS"),
+        ("kv", "Total contract value:", money(rng, 5_000, 60_000)),
+        ("kv", "Contract term:", f"{rng.choice([6, 12, 18, 24])} months from {date_str(rng)}"),
+        ("kv", "Payment date:", f"Day {rng.randrange(1, 29)} of each month"),
+        ("h2", "ARTICLE 3. COMMITMENTS OF THE PARTIES"),
+        ("p", "Both parties agree to perform all terms set out in this agreement. "
+              "Any dispute shall first be resolved through negotiation."),
         ("gap", 40),
-        ("sig", "ĐẠI DIỆN BÊN A"),
-        ("sig", "ĐẠI DIỆN BÊN B"),
+        ("sig", "REPRESENTATIVE OF PARTY A"),
+        ("sig", "REPRESENTATIVE OF PARTY B"),
     ]
-    return "hop-dong-dich-vu", [page], False
+    return "service-contract", [page], False
 
 
-def hd_lao_dong(rng):
-    cty, nv = cong_ty(rng), nguoi(rng)
+def employment_contract(rng):
+    cty, nv = company(rng), person(rng)
     p1 = [
-        ("h1", "HỢP ĐỒNG LAO ĐỘNG"),
-        ("kv", "Số hợp đồng:", f"LĐ-{rng.randrange(100, 999)}/2026"),
-        ("kv", "Ngày ký:", ngay(rng)),
-        *khoi_cong_ty("BÊN SỬ DỤNG LAO ĐỘNG", cty),
-        ("h2", "NGƯỜI LAO ĐỘNG"),
-        ("kv", "Họ và tên:", nv["ten"]),
-        ("kv", "Ngày sinh:", nv["sinh"]),
-        ("kv", "Số CCCD:", nv["cccd"]),
-        ("kv", "Địa chỉ thường trú:", nv["dc"]),
-        ("kv", "Điện thoại:", nv["sdt"]),
+        ("h1", "EMPLOYMENT AGREEMENT"),
+        ("kv", "Contract number:", f"LD-{rng.randrange(100, 999)}/2026"),
+        ("kv", "Signing date:", date_str(rng)),
+        *company_block("EMPLOYER", cty),
+        ("h2", "EMPLOYEE"),
+        ("kv", "Full name:", nv["name"]),
+        ("kv", "Date of birth:", nv["dob"]),
+        ("kv", "ID number:", nv["id_number"]),
+        ("kv", "Permanent address:", nv["address"]),
+        ("kv", "Phone:", nv["phone"]),
     ]
     p2 = [
-        ("h2", "ĐIỀU 1. CÔNG VIỆC VÀ ĐỊA ĐIỂM LÀM VIỆC"),
-        ("kv", "Chức danh:", rng.choice(["Nhân viên kế toán", "Nhân viên kinh doanh",
-                                         "Kỹ thuật viên", "Thủ kho", "Lái xe",
-                                         "Nhân viên hành chính"])),
-        ("kv", "Địa điểm làm việc:", cty["dc"]),
-        ("h2", "ĐIỀU 2. THỜI HẠN VÀ MỨC LƯƠNG"),
-        ("kv", "Loại hợp đồng:", rng.choice(["Xác định thời hạn 12 tháng",
-                                             "Xác định thời hạn 24 tháng",
-                                             "Không xác định thời hạn"])),
-        ("kv", "Ngày bắt đầu làm việc:", ngay(rng)),
-        ("kv", "Mức lương mỗi tháng:", tien(rng, 8_000_000, 40_000_000)),
-        ("kv", "Ngày trả lương:", f"Ngày {rng.randrange(1, 11)} hàng tháng"),
-        ("kv", "Thời gian thử việc:", f"{rng.choice([30, 60])} ngày"),
-        ("h2", "ĐIỀU 3. NGHĨA VỤ CỦA NGƯỜI LAO ĐỘNG"),
-        ("p", "Hoàn thành công việc theo đúng chức danh, chấp hành nội quy lao động "
-              "và các quy định an toàn của bên sử dụng lao động."),
+        ("h2", "ARTICLE 1. JOB TITLE AND WORKPLACE"),
+        ("kv", "Job title:", rng.choice(["Accountant", "Sales Executive", "Technician",
+                                         "Warehouse Keeper", "Driver",
+                                         "Administrative Officer"])),
+        ("kv", "Workplace:", cty["address"]),
+        ("h2", "ARTICLE 2. TERM AND SALARY"),
+        ("kv", "Contract type:", rng.choice(["Fixed term of 12 months",
+                                             "Fixed term of 24 months",
+                                             "Indefinite term"])),
+        ("kv", "Start date:", date_str(rng)),
+        ("kv", "Monthly salary:", money(rng, 800, 4_000)),
+        ("kv", "Salary payment date:", f"Day {rng.randrange(1, 11)} of each month"),
+        ("kv", "Probation period:", f"{rng.choice([30, 60])} days"),
+        ("h2", "ARTICLE 3. EMPLOYEE OBLIGATIONS"),
+        ("p", "The employee shall complete the assigned work, follow the internal "
+              "labour rules and comply with the employer's safety regulations."),
         ("gap", 50),
-        ("sig", "BÊN SỬ DỤNG LAO ĐỘNG"),
-        ("sig", "NGƯỜI LAO ĐỘNG"),
+        ("sig", "EMPLOYER"),
+        ("sig", "EMPLOYEE"),
     ]
-    return "hop-dong-lao-dong", [p1, p2], False
+    return "employment-contract", [p1, p2], False
 
 
-def hd_thue_mat_bang(rng):
-    cho_thue, thue = nguoi(rng), cong_ty(rng, ho_kinh_doanh=True)
+def lease_agreement(rng):
+    lessor, lessee = person(rng), company(rng, sole_proprietor=True)
     p1 = [
-        ("h1", "HỢP ĐỒNG THUÊ MẶT BẰNG KINH DOANH"),
-        ("kv", "Số hợp đồng:", f"MB-2026-{rng.randrange(100, 999):04d}"),
-        ("kv", "Ngày ký:", ngay(rng)),
-        ("h2", "BÊN CHO THUÊ"),
-        ("kv", "Họ và tên:", cho_thue["ten"]),
-        ("kv", "Số CCCD:", cho_thue["cccd"]),
-        ("kv", "Địa chỉ:", cho_thue["dc"]),
-        ("h2", "BÊN THUÊ"),
-        ("kv", "Tên hộ kinh doanh:", thue["ten"]),
-        ("kv", "Mã số thuế:", thue["mst"]),
-        ("kv", "Người đại diện:", thue["dai_dien"]),
-        ("kv", "Địa chỉ:", thue["dc"]),
-        ("h2", "ĐIỀU 1. TÀI SẢN THUÊ"),
-        ("p", "Bên cho thuê đồng ý cho bên thuê sử dụng mặt bằng tại địa chỉ trên, "
-              f"diện tích {rng.randrange(20, 120)} mét vuông, thời gian thuê "
-              f"{rng.choice([12, 24, 36])} tháng."),
+        ("h1", "COMMERCIAL PREMISES LEASE AGREEMENT"),
+        ("kv", "Contract number:", f"MB-2026-{rng.randrange(100, 999):04d}"),
+        ("kv", "Signing date:", date_str(rng)),
+        ("h2", "LESSOR"),
+        ("kv", "Full name:", lessor["name"]),
+        ("kv", "ID number:", lessor["id_number"]),
+        ("kv", "Address:", lessor["address"]),
+        ("h2", "LESSEE"),
+        ("kv", "Business name:", lessee["name"]),
+        ("kv", "Tax ID:", lessee["tax_id"]),
+        ("kv", "Authorized representative:", lessee["representative"]),
+        ("kv", "Address:", lessee["address"]),
+        ("h2", "ARTICLE 1. LEASED PREMISES"),
+        ("p", "The lessor agrees to let the lessee use the premises at the above "
+              f"address, with an area of {rng.randrange(20, 120)} square meters, "
+              f"for a lease term of {rng.choice([12, 24, 36])} months."),
     ]
     p2 = [
-        ("h2", "ĐIỀU 2. GIÁ THUÊ VÀ ĐẶT CỌC"),
-        ("kv", "Tiền thuê mỗi tháng:", tien(rng, 8_000_000, 60_000_000)),
-        ("kv", "Tiền đặt cọc:", tien(rng, 20_000_000, 150_000_000)),
-        ("kv", "Ngày trả tiền thuê:", f"Ngày {rng.randrange(1, 11)} hàng tháng"),
-        ("h2", "ĐIỀU 3. THỜI HẠN HỢP ĐỒNG"),
-        ("kv", "Bắt đầu:", ngay(rng)),
-        ("kv", "Kết thúc:", ngay(rng, 2027, 2029)),
-        ("p", "Trước khi hết hạn 60 ngày, hai bên thương lượng việc gia hạn hợp đồng."),
+        ("h2", "ARTICLE 2. RENT AND DEPOSIT"),
+        ("kv", "Monthly rent:", money(rng, 800, 6_000)),
+        ("kv", "Deposit:", money(rng, 2_000, 15_000)),
+        ("kv", "Rent payment date:", f"Day {rng.randrange(1, 11)} of each month"),
+        ("h2", "ARTICLE 3. LEASE TERM"),
+        ("kv", "Start date:", date_str(rng)),
+        ("kv", "End date:", date_str(rng, 2027, 2029)),
+        ("p", "At least 60 days before expiration, both parties shall negotiate "
+              "an extension."),
         ("gap", 60),
-        ("sig", "BÊN CHO THUÊ"),
-        ("sig", "BÊN THUÊ"),
+        ("sig", "LESSOR"),
+        ("sig", "LESSEE"),
     ]
-    return "hop-dong-thue-mat-bang", [p1, p2], False
+    return "lease-agreement", [p1, p2], False
 
 
-def hd_mua_ban(rng):
-    ban, mua = cong_ty(rng), cong_ty(rng)
+def sale_contract(rng):
+    seller, buyer = company(rng), company(rng)
     p1 = [
-        ("h1", "HỢP ĐỒNG MUA BÁN HÀNG HOÁ"),
-        ("kv", "Số hợp đồng:", f"MBHH-{rng.randrange(10, 99)}/2026"),
-        ("kv", "Ngày ký:", ngay(rng)),
-        *khoi_cong_ty("BÊN BÁN", ban),
-        *khoi_cong_ty("BÊN MUA", mua),
-        ("h2", "ĐIỀU 1. HÀNG HOÁ"),
-        ("p", f"Bên bán giao cho bên mua {rng.randrange(100, 5000)} đơn vị hàng hoá theo "
-              "danh mục đính kèm hợp đồng này."),
+        ("h1", "GOODS SALE AGREEMENT"),
+        ("kv", "Contract number:", f"MBHH-{rng.randrange(10, 99)}/2026"),
+        ("kv", "Signing date:", date_str(rng)),
+        *company_block("SELLER", seller),
+        *company_block("BUYER", buyer),
+        ("h2", "ARTICLE 1. GOODS"),
+        ("p", f"The seller shall deliver {rng.randrange(100, 5_000)} units of goods "
+              "to the buyer according to the list attached to this agreement."),
     ]
     p2 = [
-        ("h2", "ĐIỀU 2. GIÁ TRỊ VÀ THANH TOÁN"),
-        ("kv", "Tổng giá trị hàng hoá:", tien(rng, 30_000_000, 900_000_000)),
-        ("kv", "Ngày giao hàng:", ngay(rng)),
-        ("kv", "Địa điểm giao hàng:", mua["dc"]),
-        ("kv", "Phương thức thanh toán:", rng.choice(["Chuyển khoản trong 30 ngày",
-                                                      "Tiền mặt khi nhận hàng",
-                                                      "Chuyển khoản trước 50%"])),
-        ("h2", "ĐIỀU 3. TRÁCH NHIỆM HAI BÊN"),
-        ("p", "Bên bán chịu trách nhiệm về chất lượng hàng hoá. Bên mua thanh toán "
-              "đúng hạn đã thoả thuận. Hàng lỗi được đổi trong 7 ngày kể từ khi nhận."),
+        ("h2", "ARTICLE 2. VALUE AND PAYMENT"),
+        ("kv", "Total goods value:", money(rng, 3_000, 90_000)),
+        ("kv", "Delivery date:", date_str(rng)),
+        ("kv", "Delivery address:", buyer["address"]),
+        ("kv", "Payment method:", rng.choice(["Bank transfer within 30 days",
+                                              "Cash on delivery",
+                                              "50% advance bank transfer"])),
+        ("h2", "ARTICLE 3. RESPONSIBILITIES OF THE PARTIES"),
+        ("p", "The seller is responsible for the quality of the goods. The buyer "
+              "shall pay on time as agreed. Defective goods may be exchanged "
+              "within 7 days of delivery."),
         ("gap", 50),
-        ("sig", "BÊN BÁN"),
-        ("sig", "BÊN MUA"),
+        ("sig", "SELLER"),
+        ("sig", "BUYER"),
     ]
-    return "hop-dong-mua-ban", [p1, p2], False
+    return "sale-contract", [p1, p2], False
 
 
-def don_nghi_phep(rng):
-    p = nguoi(rng)
+def leave_application(rng):
+    p = person(rng)
     page = [
-        ("h1", "ĐƠN XIN NGHỈ PHÉP"),
-        ("p", "Kính gửi: Ban Giám đốc và Phòng Tổ chức - Hành chính"),
-        ("kv", "Họ và tên:", p["ten"]),
-        ("kv", "Ngày sinh:", p["sinh"]),
-        ("kv", "Đơn vị công tác:", rng.choice(DON_VI)),
-        ("kv", "Chức vụ:", rng.choice(["Nhân viên", "Chuyên viên", "Tổ trưởng", "Kế toán viên"])),
-        ("kv", "Số điện thoại:", p["sdt"]),
-        ("h2", "NỘI DUNG ĐỀ NGHỊ"),
-        ("kv", "Nghỉ từ ngày:", ngay(rng)),
-        ("kv", "Số ngày nghỉ:", f"{rng.randrange(1, 8)} ngày"),
-        ("kv", "Lý do:", rng.choice(["Việc gia đình", "Khám bệnh theo hẹn",
-                                     "Nghỉ phép năm", "Về quê giải quyết giấy tờ"])),
-        ("p", "Tôi xin cam đoan đã bàn giao công việc cho người phụ trách thay thế "
-              "trong thời gian nghỉ."),
+        ("h1", "LEAVE APPLICATION"),
+        ("p", "To: Board of Directors and Human Resources Department"),
+        ("kv", "Full name:", p["name"]),
+        ("kv", "Date of birth:", p["dob"]),
+        ("kv", "Department:", rng.choice(DEPARTMENTS)),
+        ("kv", "Position:", rng.choice(["Employee", "Specialist", "Team Leader",
+                                        "Accountant"])),
+        ("kv", "Phone number:", p["phone"]),
+        ("h2", "REQUEST DETAILS"),
+        ("kv", "Leave start date:", date_str(rng)),
+        ("kv", "Number of leave days:", f"{rng.randrange(1, 8)} days"),
+        ("kv", "Reason:", rng.choice(["Family matters", "Scheduled medical appointment",
+                                      "Annual leave", "Traveling home to handle paperwork"])),
+        ("p", "I confirm that I have handed over my work to a replacement during "
+              "my absence."),
         ("gap", 40),
-        ("kv", "Ngày làm đơn:", ngay(rng)),
-        ("sig", "Người làm đơn"),
+        ("kv", "Application date:", date_str(rng)),
+        ("sig", "Applicant"),
     ]
-    return "don-nghi-phep", [page], rng.random() < 0.4
+    return "leave-application", [page], rng.random() < 0.4
 
 
-def don_cap_lai_the(rng):
-    p = nguoi(rng)
+def staff_id_replacement(rng):
+    p = person(rng)
     page = [
-        ("h1", "ĐƠN ĐỀ NGHỊ CẤP LẠI THẺ CÁN BỘ"),
-        ("p", "Kính gửi: Phòng Tổ chức - Hành chính"),
-        ("kv", "Họ và tên:", p["ten"]),
-        ("kv", "Ngày sinh:", p["sinh"]),
-        ("kv", "Số CCCD:", p["cccd"]),
-        ("kv", "Đơn vị công tác:", rng.choice(DON_VI)),
-        ("kv", "Chức vụ:", rng.choice(["Giảng viên", "Nhân viên", "Chuyên viên"])),
-        ("kv", "Số điện thoại:", p["sdt"]),
-        ("h2", "LÝ DO ĐỀ NGHỊ"),
-        ("p", f"Tôi làm mất thẻ cán bộ vào ngày {ngay(rng)}. Nay tôi làm đơn này "
-              "đề nghị Nhà trường cấp lại thẻ."),
-        ("h2", "HỒ SƠ KÈM THEO"),
-        ("p", "1. Đơn trình báo mất thẻ có xác nhận của đơn vị."),
-        ("p", "2. Ảnh thẻ 3x4 còn thời hạn sử dụng."),
+        ("h1", "APPLICATION FOR STAFF ID CARD REPLACEMENT"),
+        ("p", "To: Human Resources Department"),
+        ("kv", "Full name:", p["name"]),
+        ("kv", "Date of birth:", p["dob"]),
+        ("kv", "ID number:", p["id_number"]),
+        ("kv", "Department:", rng.choice(DEPARTMENTS)),
+        ("kv", "Position:", rng.choice(["Lecturer", "Employee", "Specialist"])),
+        ("kv", "Phone number:", p["phone"]),
+        ("h2", "REASON FOR APPLICATION"),
+        ("p", f"I lost my staff ID card on {date_str(rng)}. I respectfully request "
+              "the University to issue a replacement card."),
+        ("h2", "ATTACHED DOCUMENTS"),
+        ("p", "1. Loss report confirmed by the department."),
+        ("p", "2. A valid 3x4 cm portrait photo."),
         ("gap", 50),
-        ("kv", "Ngày đề nghị:", ngay(rng)),
-        ("sig", "Người làm đơn"),
+        ("kv", "Application date:", date_str(rng)),
+        ("sig", "Applicant"),
     ]
-    return "don-cap-lai-the", [page], rng.random() < 0.5
+    return "staff-id-replacement", [page], rng.random() < 0.5
 
 
-def don_xac_nhan_sinh_vien(rng):
-    p = nguoi(rng)
+def student_confirmation(rng):
+    p = person(rng)
     page = [
-        ("h1", "GIẤY XÁC NHẬN SINH VIÊN"),
-        ("kv", "Họ và tên:", p["ten"]),
-        ("kv", "Ngày sinh:", p["sinh"]),
-        ("kv", "Mã số sinh viên:", f"24{rng.randrange(100000, 999999)}"),
-        ("kv", "Lớp:", f"{rng.choice(['CLCO', 'CTKM', 'CKOT', 'DTVT'])}{rng.randrange(1, 5)}"),
-        ("kv", "Khoa:", rng.choice(KHOA)),
-        ("kv", "Khoá học:", f"20{rng.randrange(16, 24)}-20{rng.randrange(24, 28)}"),
-        ("h2", "NỘI DUNG XÁC NHẬN"),
-        ("p", "Nhà trường xác nhận sinh viên có tên trên đang theo học hệ đại học "
-              f"chính quy trong học kỳ {rng.choice(['1', '2'])} năm học 2026-2027."),
-        ("p", "Giấy xác nhận này được cấp để sinh viên làm thủ tục tạm hoãn nghĩa vụ "
-              "quân sự và vay vốn học tập."),
+        ("h1", "STUDENT STATUS CONFIRMATION"),
+        ("kv", "Full name:", p["name"]),
+        ("kv", "Date of birth:", p["dob"]),
+        ("kv", "Student ID:", f"24{rng.randrange(100000, 999999)}"),
+        ("kv", "Class:", f"{rng.choice(['CLCO', 'CTKM', 'CKOT', 'DTVT'])}{rng.randrange(1, 5)}"),
+        ("kv", "Faculty:", rng.choice(FACULTIES)),
+        ("kv", "Academic year:", f"20{rng.randrange(16, 24)}-20{rng.randrange(24, 28)}"),
+        ("h2", "CONFIRMATION"),
+        ("p", "The University confirms that the above-named student is enrolled "
+              f"full-time in semester {rng.choice(['1', '2'])} of the 2026-2027 "
+              "academic year."),
+        ("p", "This confirmation is issued for the student to apply for military "
+              "service deferment and student loan procedures."),
         ("gap", 60),
-        ("kv", "Ngày cấp:", ngay(rng)),
-        ("sig", "Trưởng phòng Đào tạo"),
+        ("kv", "Issue date:", date_str(rng)),
+        ("sig", "Head of Academic Affairs Office"),
     ]
-    return "don-xac-nhan-sinh-vien", [page], rng.random() < 0.3
+    return "student-confirmation", [page], rng.random() < 0.3
 
 
-def don_thanh_toan(rng):
-    p = nguoi(rng)
+def payment_request(rng):
+    p = person(rng)
     p1 = [
-        ("h1", "GIẤY ĐỀ NGHỊ THANH TOÁN"),
-        ("kv", "Số phiếu:", f"TT-2026-{rng.randrange(100, 999)}"),
-        ("kv", "Ngày lập:", ngay(rng)),
-        ("h2", "NGƯỜI ĐỀ NGHỊ"),
-        ("kv", "Họ và tên:", p["ten"]),
-        ("kv", "Đơn vị công tác:", rng.choice(DON_VI)),
-        ("kv", "Số tài khoản:", f"{rng.randrange(1000000000, 9999999999)}"),
-        ("h2", "NỘI DUNG THANH TOÁN"),
-        ("kv", "Nội dung:", rng.choice(["Công tác phí tháng 11",
-                                        "Mua văn phòng phẩm",
-                                        "Chi phí tiếp khách",
-                                        "Thanh toán tiền điện văn phòng"])),
-        ("kv", "Số tiền:", tien(rng, 500_000, 50_000_000)),
-        ("kv", "Hình thức thanh toán:", rng.choice(["Chuyển khoản", "Tiền mặt"])),
-        ("p", "Kèm theo chứng từ gốc đã được ký duyệt."),
+        ("h1", "PAYMENT REQUEST"),
+        ("kv", "Voucher number:", f"TT-2026-{rng.randrange(100, 999)}"),
+        ("kv", "Date prepared:", date_str(rng)),
+        ("h2", "REQUESTER"),
+        ("kv", "Full name:", p["name"]),
+        ("kv", "Department:", rng.choice(DEPARTMENTS)),
+        ("kv", "Account number:", f"{rng.randrange(1000000000, 9999999999)}"),
+        ("h2", "PAYMENT DETAILS"),
+        ("kv", "Description:", rng.choice(["November business travel expenses",
+                                           "Office supplies purchase",
+                                           "Client entertainment expenses",
+                                           "Office electricity payment"])),
+        ("kv", "Amount:", money(rng, 50, 5_000)),
+        ("kv", "Payment method:", rng.choice(["Bank transfer", "Cash"])),
+        ("p", "Original supporting documents are attached with approval signatures."),
         ("gap", 50),
-        ("sig", "Người đề nghị"),
-        ("sig", "Kế toán trưởng"),
+        ("sig", "Requester"),
+        ("sig", "Chief Accountant"),
     ]
-    return "don-thanh-toan", [p1], rng.random() < 0.3
+    return "payment-request", [p1], rng.random() < 0.3
 
 
-def don_chuyen_cong_tac(rng):
-    p = nguoi(rng)
+def transfer_request(rng):
+    p = person(rng)
     page = [
-        ("h1", "ĐƠN XIN CHUYỂN CÔNG TÁC"),
-        ("p", "Kính gửi: Ban Giám đốc Công ty"),
-        ("kv", "Họ và tên:", p["ten"]),
-        ("kv", "Ngày sinh:", p["sinh"]),
-        ("kv", "Số CCCD:", p["cccd"]),
-        ("kv", "Đơn vị hiện tại:", rng.choice(DON_VI)),
-        ("kv", "Chức vụ hiện tại:", rng.choice(["Nhân viên", "Chuyên viên", "Tổ trưởng"])),
-        ("kv", "Đơn vị đề nghị chuyển đến:", rng.choice(DON_VI)),
-        ("kv", "Ngày bắt đầu:", ngay(rng)),
-        ("h2", "LÝ DO"),
-        ("p", rng.choice(["Nguyện vọng cá nhân phù hợp với chuyên môn được đào tạo.",
-                          "Hoàn cảnh gia đình cần làm việc gần nơi cư trú.",
-                          "Muốn thử sức ở vị trí công việc mới."])),
-        ("p", "Tôi cam kết bàn giao đầy đủ công việc và hồ sơ trước ngày chuyển."),
+        ("h1", "TRANSFER APPLICATION"),
+        ("p", "To: Board of Directors"),
+        ("kv", "Full name:", p["name"]),
+        ("kv", "Date of birth:", p["dob"]),
+        ("kv", "ID number:", p["id_number"]),
+        ("kv", "Current department:", rng.choice(DEPARTMENTS)),
+        ("kv", "Current position:", rng.choice(["Employee", "Specialist", "Team Leader"])),
+        ("kv", "Requested department:", rng.choice(DEPARTMENTS)),
+        ("kv", "Start date:", date_str(rng)),
+        ("h2", "REASON"),
+        ("p", rng.choice(["Personal preference aligned with my professional training.",
+                          "Family circumstances require me to work closer to home.",
+                          "I would like to take on a new role."])),
+        ("p", "I confirm that I will hand over all work and documents before the "
+              "transfer date."),
         ("gap", 50),
-        ("kv", "Ngày làm đơn:", ngay(rng)),
-        ("sig", "Người làm đơn"),
+        ("kv", "Application date:", date_str(rng)),
+        ("sig", "Applicant"),
     ]
-    return "don-chuyen-cong-tac", [page], rng.random() < 0.4
+    return "transfer-request", [page], rng.random() < 0.4
 
 
-# (tiền tố tên file, hàm sinh, số bắt đầu). thue-mat-bang bắt đầu từ 2 vì
-# hop-dong-thue-mat-bang-01.pdf viết tay trong DATA ở trên.
+# (file prefix, generator, first number). lease-agreement starts at 2 because
+# lease-agreement-01.pdf is written by hand in DATA above. staff-id-replacement
+# also starts at 2 because staff-id-replacement-01.jpg is in DATA.
 TEMPLATES = [
-    ("hop-dong-dich-vu", hd_dich_vu, 1),
-    ("hop-dong-lao-dong", hd_lao_dong, 1),
-    ("hop-dong-thue-mat-bang", hd_thue_mat_bang, 2),
-    ("hop-dong-mua-ban", hd_mua_ban, 1),
-    ("don-nghi-phep", don_nghi_phep, 1),
-    ("don-cap-lai-the", don_cap_lai_the, 1),
-    ("don-xac-nhan-sinh-vien", don_xac_nhan_sinh_vien, 1),
-    ("don-thanh-toan", don_thanh_toan, 1),
-    ("don-chuyen-cong-tac", don_chuyen_cong_tac, 1),
+    ("service-contract", service_contract, 1),
+    ("employment-contract", employment_contract, 1),
+    ("lease-agreement", lease_agreement, 2),
+    ("sale-contract", sale_contract, 1),
+    ("leave-application", leave_application, 1),
+    ("staff-id-replacement", staff_id_replacement, 2),
+    ("student-confirmation", student_confirmation, 1),
+    ("payment-request", payment_request, 1),
+    ("transfer-request", transfer_request, 1),
 ]
 
 
 def build_docs():
-    """Sinh 27 biểu mẫu còn lại, mỗi mẫu 3 bản. Seed cố định để chạy lại ra y hệt."""
+    """Generate the other 27 forms, three variants each. Fixed seed."""
     rng = random.Random(20261211)
     docs = []
     for prefix, maker, start in TEMPLATES:
@@ -483,7 +512,7 @@ def font(size: int, bold: bool = False):
 
 
 def wrap(draw, text: str, f, width: int):
-    """Bẻ dòng theo bề rộng thật của font."""
+    """Break lines by the real font width."""
     words, lines, cur = text.split(), [], ""
     for w in words:
         trial = f"{cur} {w}".strip()
@@ -535,14 +564,14 @@ def render_page(blocks) -> Image.Image:
         elif kind == "gap":
             y += block[1]
         elif kind == "sig":
-            # các block sig liền nhau vẽ cùng một hàng, chia đều bề ngang
+            # consecutive sig blocks are drawn on one row, split evenly
             run = []
             while i < len(blocks) and blocks[i][0] == "sig":
                 run.append(blocks[i][1])
                 i += 1
             cell = inner // len(run)
             f, sub_f = font(21, True), font(18)
-            sub = "(Ký, ghi rõ họ tên)"
+            sub = "(Sign and print full name)"
             for n, title in enumerate(run):
                 x = MARGIN + n * cell
                 draw.text((x + (cell - draw.textlength(title, font=f)) // 2, y),
@@ -552,16 +581,16 @@ def render_page(blocks) -> Image.Image:
             y += 100
             continue
         else:
-            raise ValueError(f"block lạ: {kind}")
+            raise ValueError(f"unknown block: {kind}")
         i += 1
 
     if y > H - MARGIN // 2:
-        raise ValueError(f"trang bị tràn ({y} > {H - MARGIN // 2}), giảm nội dung")
+        raise ValueError(f"page overflow ({y} > {H - MARGIN // 2}), shorten the content")
     return img
 
 
 def ground_truth(doc):
-    """Lấy cặp nhãn/giá trị trong mọi trang làm đáp án đúng."""
+    """Use every label/value pair on every page as the expected answer."""
     rows = []
     for page_no, page in enumerate(doc["pages"], start=1):
         for block in page:

@@ -117,6 +117,8 @@ Cấu trúc báo cáo được khuyến nghị: giới thiệu, kiến trúc, tr
 
 **Giới hạn số query theo từng trang.** Tài liệu AWS hiện ghi tối đa 15 query/page cho API đồng bộ và 30 query/page cho API bất đồng bộ. Đếm query thực tế trong `config/query-config.json`; nếu vượt giới hạn thì chia batch. Các hạn mức có thể thay đổi, nên xác minh lại trước khi deploy và lưu link nguồn trong ghi chú kỹ thuật.
 
+**Ngôn ngữ bộ mẫu: đã chốt tiếng Anh.** Bảng ngôn ngữ AWS xếp `AnalyzeDocument – Queries` và `StartDocumentAnalysis – Queries` vào nhóm chỉ hỗ trợ tiếng Anh; `FORMS` thuộc nhóm English, Spanish, Italian, Portuguese, French, German. Tiếng Việt không nằm trong danh sách nào, nên gửi bộ mẫu tiếng Việt qua Queries hay FORMS đều không phải phép thử hợp lệ. `samples/make_samples.py` đã sinh lại 30 tài liệu tiếng Anh (21 PDF, 9 JPG), giữ nguyên 319 dòng ground truth, field đổi sang slug tiếng Anh. Nếu sau này giảng viên yêu cầu giữ tiếng Việt thì hỏi hướng dẫn trước; không dùng chi phí AWS để chạy benchmark trên ngôn ngữ ngoài danh sách hỗ trợ.
+
 **Xử lý bất đồng bộ cần chốt luồng hoàn tất.** PDF/TIFF nhiều trang cần `StartDocumentAnalysis` và `GetDocumentAnalysis`; kết quả có thể phân trang qua nhiều lần gọi Get. AWS hướng dẫn nhận thông báo hoàn tất qua SNS (có thể nối SQS hoặc Lambda), và khuyến cáo tránh poll `GetDocumentAnalysis` liên tục vì có thể bị throttle. Không dùng Lambda đang chờ/poll làm thiết kế mặc định. Trước khi chốt kiến trúc, kiểm tra xem LabRole hiện có quyền cần thiết cho SNS/SQS và Textract; chọn cách nhận thông báo phù hợp với quyền có thật. Điều kiện quyết định: `NotificationChannel` bắt buộc có `RoleArn`, là một IAM service role mà `textract.amazonaws.com` được phép assume. Lab không cho tạo role, nên đường SNS chỉ chạy được nếu LabRole có sẵn `textract.amazonaws.com` trong trust policy. Xem ở IAM → Roles → LabRole → Trust relationships. Không có thì chốt phương án gọi `GetDocumentAnalysis` có nghỉ giữa các lần và ghi lý do vào phần kiến trúc; hạn mức Get là 50 TPS ở us-east-1 nên 30 tài liệu chạy tuần tự không bị throttle. Lambda timeout mặc định 3 giây, nhưng tăng timeout không tự giải quyết việc chờ job và retry.
 
 **LabRole cho Lambda.** Không tạo role mới. Chọn LabRole có sẵn khi tạo function. Nếu console không hiện role trong dropdown thì kiểm tra lại Region và ARN của LabRole.
@@ -145,6 +147,7 @@ Nguồn kỹ thuật AWS đã đối chiếu:
 - [Textract document quotas](https://docs.aws.amazon.com/textract/latest/dg/limits-document.html): hạn mức query/page hiện tại.
 - [Synchronous processing](https://docs.aws.amazon.com/textract/latest/dg/sync.html) và [asynchronous processing](https://docs.aws.amazon.com/textract/latest/dg/async.html): loại tài liệu và API tương ứng.
 - [Asynchronous API workflow](https://docs.aws.amazon.com/textract/latest/dg/api-async.html): SNS/SQS/Lambda nhận trạng thái; tránh lặp Get để dò trạng thái.
+- [Supported languages](https://docs.aws.amazon.com/textract/latest/dg/supported-languages.html): ngôn ngữ được hỗ trợ theo API/feature; Queries và FORMS có nhóm hỗ trợ khác nhau.
 
 ## 7.2 Cổng sẵn sàng trước khi triển khai đầy đủ
 
@@ -159,15 +162,17 @@ Chỉ chốt thiết kế/code end-to-end sau khi nhóm có thể trả lời v�
 7. Chốt kế hoạch so sánh Queries với FORMS trên cùng tài liệu và cùng ground truth; định nghĩa trước accuracy/coverage, confidence, latency và chi phí mỗi tài liệu.
 8. Chốt IaC, bảo mật/ mã hóa, tags, monitoring, dọn dẹp và bằng chứng trước khi triển khai tài nguyên có thể phát sinh phí.
 
-## 7.3 Đánh giá trạng thái repo tại lần rà soát đầu
+## 7.3 Trạng thái repo tại 11/12/2026
 
-Repo hiện là bộ tài liệu chuẩn bị dự án, chưa phải starter implementation: chưa có mã nguồn, `config/query-config.json`, biểu mẫu mẫu, architecture diagram, IaC, API/UI, test/ground truth, worklog/evidence hoặc remote Git được xác nhận. README đang liệt kê các thư mục dự kiến như thể cấu trúc đã có; xem đó là kế hoạch, không phải nội dung hiện hữu.
+**Đã có:** 30 tài liệu mẫu tiếng Anh trong `samples/` (21 PDF, 9 JPG), `ground-truth.csv` (319 dòng dữ liệu + 1 header, 320 dòng vật lý), script sinh mẫu, field là slug tiếng Anh. Bộ mẫu đã qua cổng ngôn ngữ: tiếng Anh là ngôn ngữ chung duy nhất của cả Queries và FORMS.
 
-Kết luận làm việc: **đủ cơ sở để bắt đầu tuần 1 (điền thông tin, tạo repo Git, xác minh quyền, thiết kế mẫu và thử một tài liệu); chưa đủ để tuyên bố sẵn sàng triển khai end-to-end.** Ưu tiên đóng các cổng ở mục 7.2, đặc biệt xác minh quyền notification của Textract, bộ ground truth và thiết kế luồng async, trước khi chia việc code tuần 2.
+**Chưa thấy trong working tree:** `config/query-config.json`, architecture diagram, mã Lambda/API/UI, IaC, test/evidence AWS và worklog có nội dung. `Project No` vẫn là `P___`. `README.md` ghi repo đã có người/ID nhưng chưa có Project No.
 
-Cập nhật 11/12/2026: `samples/` đã có 30 biểu mẫu sinh bằng script, kèm `ground-truth.csv` 319 dòng; 10 tài liệu trong đó nhiều trang, 9 file là ảnh scan. Sinh lại bằng `python samples/make_samples.py`, seed cố định nên ra đúng bộ cũ. Repo đã push lên GitHub. Cổng 2 và cổng 3 coi như xong, còn Project No, quyền LabRole, kiến trúc v1 và query config.
+Đã xác nhận checkout có `.git`, branch `main` theo dõi `origin/main`, remote `origin` trỏ tới `https://github.com/CapyAura/intelligent-document-processing-idp.git`. HEAD lúc rà soát là `39ecc4d` (`feat: sinh đủ 30 biểu mẫu mô phỏng và ground truth`). Năm commit hiện thấy đều cùng author `CapyCoder`/cùng email; chưa có dấu vết đóng góp Git của SV2 như yêu cầu rubric. Tạo các commit tiếp theo từ đúng tài khoản/tác giả của từng người; không giả lập hoặc đổi tác giả commit. Chưa thấy worklog tuần nào có nội dung; AI log SV2 còn trống, AI log SV1 đã ghi hỗ trợ ngày 11/12 nhưng prompt ngày 10/12 vẫn là placeholder cần thay bằng prompt nguyên văn. Thư mục `.github/modernize/.runtime/agent-hooks/` chứa hook/telemetry phục vụ extension trên máy cá nhân, không thuộc sản phẩm AWS; xác nhận nguồn gốc và loại khỏi gói nộp nếu không phải thành phần có chủ đích.
 
-Tại lần rà soát ngày 10/12/2026, nếu portal xác nhận mốc 11/12/2026 thì báo cáo tuần 1 đến hạn vào ngày hôm sau trong khi repo vẫn mới là tài liệu. Xác nhận ngày/năm và yêu cầu checkpoint ngay; ghi trung thực phần đã làm, giờ thực tế và bằng chứng, không điền trước worklog hay ảnh minh chứng.
+Kết luận: **đủ để tiếp tục task nền và chạy thử Textract trên bộ mẫu; chưa đủ để triển khai end-to-end.** Các điểm chặn còn lại là Project No, quyền AWS/LabRole, architecture, query config và evidence.
+
+Timeline chỉ có ngày/tháng. Nếu portal xác nhận năm 2026 thì hạn báo cáo tuần 1 là 11/12/2026 (ngày hôm nay tại lần rà soát này). Nộp tiến độ/giờ/evidence thực tế; không điền trước worklog hoặc tạo ảnh minh chứng không phản ánh AWS thật.
 
 ## 8. Chia việc và sở hữu file
 
@@ -195,12 +200,14 @@ Mỗi người ghi vào file riêng: [ai-log/sv1.md](ai-log/sv1.md) và [ai-log/
 
 Ghi ngay sau mỗi lần dùng AI, gồm prompt nguyên văn, phần AI tạo ra, và phần bạn đã sửa. Cuối tuần copy nguyên bảng vào form báo cáo tuần trên portal.
 
-## 11. Việc cần làm ngay
+## 11. Việc cần làm tiếp theo
 
-1. Chốt ProjectNo và StudentID để đặt tên thư mục nộp và đặt tag.
-2. Tạo repo Git (GitHub hoặc CodeCommit) và push thư mục này lên; README và `.gitignore` đã có sẵn. Bật tag `Project` và `Owner` cho mọi tài nguyên từ resource đầu tiên.
-3. Sinh bộ 30 biểu mẫu mô phỏng trước khi viết code, vì bộ câu hỏi query phụ thuộc vào cấu trúc tài liệu.
-4. Chạy thử AnalyzeDocument với Queries trên 2 đến 3 mẫu và lưu response JSON lại. Đây là dữ liệu để viết parser mà không tốn tiền gọi lại.
+1. Chốt Project No còn đang để `P___`; đồng thời kiểm tra commit có tên/tài khoản thật của cả hai sinh viên trước các checkpoint tiếp theo.
+2. Ghi lý do chọn tiếng Anh cho bộ mẫu (ràng buộc ngôn ngữ của Queries/FORMS) vào phần phương pháp của báo cáo và chuẩn bị trả lời khi vấn đáp. Bộ 30 file và ground truth đã sinh lại xong.
+3. Xác minh LabRole và thiết kế luồng job hoàn tất. Chọn có/không dùng VPC theo architecture và quyền thật; đừng tạo VPC/NAT chỉ vì ví dụ tuần 1.
+4. Hoàn thiện query config/architecture v1 dựa trên mẫu đã chốt.
+5. Chạy pilot trên 2–3 mẫu tương thích, lưu response tối thiểu, rồi mới estimate chi phí benchmark toàn bộ.
+6. Theo dõi [TASKS.md](TASKS.md) để làm từng tuần; ghi worklog, AI log, tags và evidence đúng lúc.
 
 ## 12. Câu hỏi vấn đáp nên chuẩn bị trước
 

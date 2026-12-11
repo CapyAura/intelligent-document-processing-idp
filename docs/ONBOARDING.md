@@ -14,6 +14,8 @@ Hai điều kiện không thể bỏ: mọi thứ phải chạy thật trong AWS
 2. [TASKS.md](TASKS.md): việc của bạn theo tuần và ai sở hữu file nào
 3. [../README.md](../README.md): cấu trúc repo, cách deploy và cleanup
 
+Các task có căn cứ trích từ brief và rubric môn được đánh dấu theo mã nguồn trong [TASKS.md](TASKS.md); mã trỏ tới câu/section gốc tại [reference/PROJECT-BRIEF.md](reference/PROJECT-BRIEF.md). Các bước onboarding/kiến trúc như cấu hình CLI, `docId`, HTTP routes, presigned URL là hướng dẫn/thiết kế nhóm, không phải câu yêu cầu nguyên văn của giảng viên.
+
 ## Buổi đầu tiên, khoảng 1 giờ
 
 1. Mở AWS Academy Learner Lab, vào AWS Details, copy credentials vào `~/.aws/credentials`.
@@ -61,10 +63,9 @@ Chi tiết giới hạn của lab ở mục 2 của PROJECT-NOTES.md. Vượt s�
 
 ## Xong tuần 1 nghĩa là gì
 
-- Repo có README khung và `.gitignore`
-- Lambda gọi được Textract trên ít nhất một tài liệu, response JSON được lưu lại để dùng cho parser
-- DynamoDB table đã tạo, ghi thử được một item
-- Worklog tuần 1 ghi ≥ 8 giờ, có ảnh chụp màn hình kèm Account ID và region
+Checkpoint tối thiểu theo guide môn là ở §3, Week 1: sơ đồ kiến trúc, lý do chọn dịch vụ, Git/tag plan, tài nguyên nền và worklog. Đối chiếu locator `G31` trong `docs/reference/PROJECT-BRIEF.md`.
+
+Nhóm có thể làm thêm prototype trong tuần 1 theo [TASKS.md](TASKS.md): thử Textract Queries, lưu response và ghi thử DynamoDB. Đây là cách nhóm giảm rủi ro cho tuần 2, không phải checkpoint bắt buộc nguyên văn trong guide. Worklog ≥8 giờ mỗi SV và evidence theo rubric là yêu cầu gốc.
 
 ## Khi bí
 

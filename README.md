@@ -36,7 +36,7 @@ Tài liệu gốc của môn nằm trong `docs/reference/`.
 │   ├── ai-log/sv1.md, sv2.md   khai báo sử dụng AI
 │   ├── architecture/           (tuần 1) diagram
 │   └── reference/              tài liệu môn học
-├── samples/                    (tuần 1, xong) 30 biểu mẫu mô phỏng + ground-truth.csv
+├── samples/                    (tuần 1) 30 biểu mẫu mô phỏng tiếng Anh + ground-truth.csv
 ├── config/                     (tuần 1) query-config.json
 ├── src/lambda/                 code Textract và API
 ├── src/web/                    giao diện tĩnh
