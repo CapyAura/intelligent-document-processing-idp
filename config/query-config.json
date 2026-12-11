@@ -1,0 +1,162 @@
+{
+  "$comment": "Query config cho bộ 30 mẫu tiếng Anh. alias phải duy nhất trong một request; field là tên cột trong samples/ground-truth.csv dùng để chấm điểm. Kiểm tra bằng: python config/check_query_config.py",
+  "version": 1,
+  "language": "en",
+  "feature_types": ["QUERIES"],
+  "limits": {
+    "max_queries_per_page_sync": 15,
+    "max_queries_per_page_async": 30
+  },
+  "document_types": {
+    "service-contract": {
+      "files": ["service-contract-*.pdf", "service-agreement-*.pdf"],
+      "mode": "sync",
+      "queries": [
+        {"alias": "party_a_company_name", "field": "company_name", "text": "What is the company name of Party A, the service recipient?"},
+        {"alias": "party_a_tax_id", "field": "tax_id", "text": "What is the tax ID of Party A?"},
+        {"alias": "party_a_address", "field": "address", "text": "What is the address of Party A?"},
+        {"alias": "party_a_representative", "field": "authorized_representative", "text": "Who is the authorized representative of Party A?"},
+        {"alias": "party_b_company_name", "field": "company_name", "text": "What is the company name of Party B, the service provider?"},
+        {"alias": "party_b_tax_id", "field": "tax_id", "text": "What is the tax ID of Party B?"},
+        {"alias": "party_b_address", "field": "address", "text": "What is the address of Party B?"},
+        {"alias": "party_b_representative", "field": "authorized_representative", "text": "Who is the authorized representative of Party B?"},
+        {"alias": "total_contract_value", "field": "total_contract_value", "text": "What is the total contract value?"},
+        {"alias": "contract_term", "field": "contract_term", "text": "What is the contract term?"},
+        {"alias": "payment_date", "field": "payment_date", "text": "When is the monthly payment date?"}
+      ]
+    },
+    "employment-contract": {
+      "files": ["employment-contract-*.pdf"],
+      "mode": "async",
+      "queries": [
+        {"alias": "contract_number", "field": "contract_number", "text": "What is the contract number?"},
+        {"alias": "signing_date", "field": "signing_date", "text": "When was the employment contract signed?"},
+        {"alias": "company_name", "field": "company_name", "text": "What is the employer company name?"},
+        {"alias": "tax_id", "field": "tax_id", "text": "What is the employer tax ID?"},
+        {"alias": "address", "field": "address", "text": "What is the employer address?"},
+        {"alias": "authorized_representative", "field": "authorized_representative", "text": "Who is the authorized representative of the employer?"},
+        {"alias": "full_name", "field": "full_name", "text": "What is the employee's full name?"},
+        {"alias": "date_of_birth", "field": "date_of_birth", "text": "What is the employee's date of birth?"},
+        {"alias": "id_number", "field": "id_number", "text": "What is the employee's ID number?"},
+        {"alias": "permanent_address", "field": "permanent_address", "text": "What is the employee's permanent address?"},
+        {"alias": "phone", "field": "phone", "text": "What is the employee's phone number?"},
+        {"alias": "job_title", "field": "job_title", "text": "What is the job title?"},
+        {"alias": "workplace", "field": "workplace", "text": "Where is the workplace?"},
+        {"alias": "contract_type", "field": "contract_type", "text": "What type of employment contract is this?"},
+        {"alias": "start_date", "field": "start_date", "text": "When does the contract start?"},
+        {"alias": "monthly_salary", "field": "monthly_salary", "text": "What is the monthly salary?"},
+        {"alias": "salary_payment_date", "field": "salary_payment_date", "text": "When is the salary paid each month?"},
+        {"alias": "probation_period", "field": "probation_period", "text": "How long is the probation period?"}
+      ]
+    },
+    "lease-agreement": {
+      "files": ["lease-agreement-*.pdf"],
+      "mode": "async",
+      "queries": [
+        {"alias": "contract_number", "field": "contract_number", "text": "What is the lease contract number?"},
+        {"alias": "signing_date", "field": "signing_date", "text": "When was the lease agreement signed?"},
+        {"alias": "lessor_full_name", "field": "full_name", "text": "What is the lessor's full name?"},
+        {"alias": "lessor_id_number", "field": "id_number", "text": "What is the lessor's ID number?"},
+        {"alias": "lessor_address", "field": "address", "text": "What is the lessor's address?"},
+        {"alias": "business_name", "field": "business_name", "text": "What is the lessee business name?"},
+        {"alias": "lessee_tax_id", "field": "tax_id", "text": "What is the lessee tax ID?"},
+        {"alias": "lessee_representative", "field": "authorized_representative", "text": "Who is the authorized representative of the lessee?"},
+        {"alias": "lessee_address", "field": "address", "text": "What is the lessee's address?"},
+        {"alias": "monthly_rent", "field": "monthly_rent", "text": "What is the monthly rent?"},
+        {"alias": "deposit", "field": "deposit", "text": "What is the deposit amount?"},
+        {"alias": "rent_payment_date", "field": "rent_payment_date", "text": "When is the rent paid each month?"},
+        {"alias": "start_date", "field": "start_date", "text": "When does the lease start?"},
+        {"alias": "end_date", "field": "end_date", "text": "When does the lease end?"}
+      ]
+    },
+    "sale-contract": {
+      "files": ["sale-contract-*.pdf"],
+      "mode": "async",
+      "queries": [
+        {"alias": "contract_number", "field": "contract_number", "text": "What is the sale contract number?"},
+        {"alias": "signing_date", "field": "signing_date", "text": "When was the sale contract signed?"},
+        {"alias": "seller_company_name", "field": "company_name", "text": "What is the seller company name?"},
+        {"alias": "seller_tax_id", "field": "tax_id", "text": "What is the seller tax ID?"},
+        {"alias": "seller_address", "field": "address", "text": "What is the seller address?"},
+        {"alias": "seller_representative", "field": "authorized_representative", "text": "Who is the authorized representative of the seller?"},
+        {"alias": "buyer_company_name", "field": "company_name", "text": "What is the buyer company name?"},
+        {"alias": "buyer_tax_id", "field": "tax_id", "text": "What is the buyer tax ID?"},
+        {"alias": "buyer_address", "field": "address", "text": "What is the buyer address?"},
+        {"alias": "buyer_representative", "field": "authorized_representative", "text": "Who is the authorized representative of the buyer?"},
+        {"alias": "total_goods_value", "field": "total_goods_value", "text": "What is the total goods value?"},
+        {"alias": "delivery_date", "field": "delivery_date", "text": "When is the delivery date?"},
+        {"alias": "delivery_address", "field": "delivery_address", "text": "What is the delivery address?"},
+        {"alias": "payment_method", "field": "payment_method", "text": "What is the payment method?"}
+      ]
+    },
+    "leave-application": {
+      "files": ["leave-application-*.pdf", "leave-application-*.jpg"],
+      "mode": "sync",
+      "queries": [
+        {"alias": "full_name", "field": "full_name", "text": "What is the applicant's full name?"},
+        {"alias": "date_of_birth", "field": "date_of_birth", "text": "What is the applicant's date of birth?"},
+        {"alias": "department", "field": "department", "text": "Which department does the applicant work in?"},
+        {"alias": "position", "field": "position", "text": "What is the applicant's position?"},
+        {"alias": "phone_number", "field": "phone_number", "text": "What is the applicant's phone number?"},
+        {"alias": "leave_start_date", "field": "leave_start_date", "text": "When does the leave start?"},
+        {"alias": "number_of_leave_days", "field": "number_of_leave_days", "text": "How many days of leave is requested?"},
+        {"alias": "reason", "field": "reason", "text": "What is the reason for the leave?"},
+        {"alias": "application_date", "field": "application_date", "text": "When was the application submitted?"}
+      ]
+    },
+    "staff-id-replacement": {
+      "files": ["staff-id-replacement-*.pdf", "staff-id-replacement-*.jpg"],
+      "mode": "sync",
+      "queries": [
+        {"alias": "full_name", "field": "full_name", "text": "What is the applicant's full name?"},
+        {"alias": "date_of_birth", "field": "date_of_birth", "text": "What is the applicant's date of birth?"},
+        {"alias": "id_number", "field": "id_number", "text": "What is the applicant's ID number?"},
+        {"alias": "department", "field": "department", "text": "Which department does the applicant belong to?"},
+        {"alias": "position", "field": "position", "text": "What is the applicant's position?"},
+        {"alias": "phone_number", "field": "phone_number", "text": "What is the applicant's phone number?"},
+        {"alias": "application_date", "field": "application_date", "text": "When was the application submitted?"}
+      ]
+    },
+    "student-confirmation": {
+      "files": ["student-confirmation-*.pdf", "student-confirmation-*.jpg"],
+      "mode": "sync",
+      "queries": [
+        {"alias": "full_name", "field": "full_name", "text": "What is the student's full name?"},
+        {"alias": "date_of_birth", "field": "date_of_birth", "text": "What is the student's date of birth?"},
+        {"alias": "student_id", "field": "student_id", "text": "What is the student ID?"},
+        {"alias": "class", "field": "class", "text": "Which class is the student in?"},
+        {"alias": "faculty", "field": "faculty", "text": "Which faculty is the student enrolled in?"},
+        {"alias": "academic_year", "field": "academic_year", "text": "What is the academic year?"},
+        {"alias": "issue_date", "field": "issue_date", "text": "When was this confirmation issued?"}
+      ]
+    },
+    "payment-request": {
+      "files": ["payment-request-*.pdf", "payment-request-*.jpg"],
+      "mode": "sync",
+      "queries": [
+        {"alias": "voucher_number", "field": "voucher_number", "text": "What is the voucher number?"},
+        {"alias": "date_prepared", "field": "date_prepared", "text": "When was the voucher prepared?"},
+        {"alias": "full_name", "field": "full_name", "text": "Who is the payment made to?"},
+        {"alias": "department", "field": "department", "text": "Which department is requesting the payment?"},
+        {"alias": "account_number", "field": "account_number", "text": "What is the bank account number?"},
+        {"alias": "description", "field": "description", "text": "What is the payment for?"},
+        {"alias": "amount", "field": "amount", "text": "What is the amount requested?"},
+        {"alias": "payment_method", "field": "payment_method", "text": "What is the payment method?"}
+      ]
+    },
+    "transfer-request": {
+      "files": ["transfer-request-*.pdf", "transfer-request-*.jpg"],
+      "mode": "sync",
+      "queries": [
+        {"alias": "full_name", "field": "full_name", "text": "What is the employee's full name?"},
+        {"alias": "date_of_birth", "field": "date_of_birth", "text": "What is the employee's date of birth?"},
+        {"alias": "id_number", "field": "id_number", "text": "What is the employee's ID number?"},
+        {"alias": "current_department", "field": "current_department", "text": "Which department is the employee currently in?"},
+        {"alias": "current_position", "field": "current_position", "text": "What is the employee's current position?"},
+        {"alias": "requested_department", "field": "requested_department", "text": "Which department is the employee requesting a transfer to?"},
+        {"alias": "start_date", "field": "start_date", "text": "When should the transfer take effect?"},
+        {"alias": "application_date", "field": "application_date", "text": "When was the application submitted?"}
+      ]
+    }
+  }
+}
