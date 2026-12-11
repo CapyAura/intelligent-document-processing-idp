@@ -1,6 +1,6 @@
-# Hợp đồng API giữa backend và web (nháp v0.7)
+# Hợp đồng API giữa backend và web (nháp v0.8)
 
-SV1 soạn 11/12/2026, sửa lần bảy cùng ngày sau sáu vòng góp ý. Bản này chưa phải bản chốt: mục nào ghi "cần SV2 chốt" thì phải có ý kiến của SV2 trước khi viết code bám theo.
+SV1 soạn 11/12/2026, sửa lần tám cùng ngày sau sáu vòng góp ý và bản quyết định của SV2. Bản này chưa phải bản chốt: mục nào ghi "cần SV2 chốt" thì phải có ý kiến của SV2 trước khi viết code bám theo.
 
 Vì mỗi người deploy toàn bộ stack vào account Learner Lab riêng, base URL của hai bên khác nhau. Hợp đồng này chỉ ràng buộc hình dạng request và response. Mỗi bên tự cấu hình base URL của account mình, không commit giá trị của account kia.
 
@@ -295,12 +295,16 @@ Khi chính DynamoDB là thứ hỏng, không lần ghi nào đi qua, item nằm 
 
 `message` là câu tiếng Việt hiển thị được cho người dùng. Chi tiết kỹ thuật ghi vào CloudWatch, mỗi dòng log có `docId` và bước đang chạy.
 
-## Phần cần SV2 chốt (chặn code)
+## Phần cần SV2 chốt
 
-1. Tên stage và tên route, cùng cách đặt resource trên API Gateway. Nếu đổi thì sửa file này trước.
-2. Schema item DynamoDB. Theo `docs/TASKS.md` mục phụ thuộc, SV2 chốt `docId` và các thuộc tính. Hợp đồng này chỉ ràng buộc phần API trả ra; nếu item khác hình dạng thì Lambda của SV1 map sang. Item cần đủ chỗ cho `jobId`, `lockUntil`, `analyzeStartedAt` và `etag`; ba trường đầu là nội bộ, không trả ra API.
-3. Cấu hình CORS ở cả hai nơi: API Gateway và bucket tài liệu. Thiếu cái thứ hai thì web chạy local vẫn upload được, lên S3 lại hỏng, và lỗi này khó đoán nếu chưa gặp.
-4. Cách web đọc base URL: commit `web/config.sample.js` với giá trị giả, để `web/config.js` chứa giá trị thật của account mình và thêm nó vào `.gitignore`. Mỗi account một giá trị, không commit giá trị của người kia.
+SV2 đã chốt cả bốn mục trong `SV2-DECISIONS.md` (11/12/2026). Ghi lại ở đây để hai bên code theo cùng một bản:
+
+1. Tên stage và cách đặt route: stage `prod`, base path `/prod`, resource cha/con bình thường. Bảng endpoint ở trên giữ nguyên.
+2. Schema item DynamoDB: bảng `idp-documents`, partition key `docId` (UUID v4). Item có `jobId`, `lockUntil`, `analyzeStartedAt`, `etag` làm trường nội bộ, không trả ra API; phần API trả ra vẫn theo file này. Nếu backend cần thêm thuộc tính nội bộ thì báo trước khi đổi.
+3. CORS ở cả hai nơi: API Gateway và bucket tài liệu, theo đúng mục "CORS" ở trên.
+4. Cách web đọc base URL: commit `src/web/config.sample.js` với giá trị giả, để `src/web/config.js` chứa giá trị thật của account mình và thêm nó vào `.gitignore`. Mỗi account một giá trị, không commit giá trị của người kia.
+
+Muốn đổi lại một trong bốn mục này thì sửa file này trước, rồi báo người kia.
 
 ## Kế hoạch mock hai bên
 
@@ -321,3 +325,4 @@ Lịch sử phiên bản:
 | v0.5 | 11/12/2026 | Sửa theo góp ý vòng 4: bỏ TIFF khỏi danh sách định dạng được nhận, trả 415, cho khớp bảng mã lỗi; `INTERRUPTED` mô tả thành phục hồi chung cho lượt analyze bị ngắt ở cả nhánh sync lẫn async; tách "hạn chót" thành hai mốc 15 phút và 30 phút, mỗi mốc một loại kẹt |
 | v0.6 | 11/12/2026 | Sửa theo góp ý vòng 5: tách mã lỗi bước 4 và bước 5 (`TEXTRACT_FAILED` cho `AnalyzeDocument`, `INTERNAL` cho `StartDocumentAnalysis`) khớp với bảng mã lỗi; giới hạn cam kết "item đã `FAILED` nên chạy lại được" cho trường hợp lần ghi trạng thái chạy được; thêm mục "DynamoDB ghi hỏng" mô tả trường hợp chính DynamoDB hỏng |
 | v0.7 | 11/12/2026 | Sửa theo góp ý vòng 6: bước 3 khi bắt đầu lượt analyze mới xoá luôn `fields`, `pageCount`, `error` của lần trước, không chỉ `jobId` với `lockUntil`, để phục hồi `INTERRUPTED` dựa vào điều kiện "chưa có kết quả lẫn `jobId`" vẫn đúng khi chạy lại từ `DONE` hoặc `FAILED`; nói rõ ba thuộc tính đó là `null`/chưa có suốt lúc `ANALYZING` |
+| v0.8 | 11/12/2026 | Ghi nhận quyết định của SV2 trong `SV2-DECISIONS.md`: stage `prod`, schema item `idp-documents`, CORS hai nơi, web config đặt ở `src/web/`; sửa đường dẫn `web/` thành `src/web/` và câu "ba trường đầu là nội bộ" thành "cả bốn trường này" |
