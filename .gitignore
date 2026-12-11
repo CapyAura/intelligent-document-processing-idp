@@ -19,6 +19,9 @@ labsuser.ppk
 cdk.out/
 node_modules/
 
+# Ảnh evidence có Account ID, giữ ngoài repo; nộp kèm zip
+evidence/
+
 # Editor và OS
 .vscode/
 .idea/
