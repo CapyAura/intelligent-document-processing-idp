@@ -42,7 +42,7 @@ Mỗi task có cột **Căn cứ gốc**. Mã `B` trỏ tới trích đoạn bri
 | Kiểm tra quyền LabRole và khả năng dùng SNS/SQS cho Textract async | 0.5 | [B5], [G23], [D] | Ghi quyền có thật và quyết định luồng; SNS/SQS là phương án kỹ thuật, không phải dịch vụ bắt buộc trong brief |
 | Sau khi chốt Project No, tạo bucket S3 tài liệu và gắn tag `Project`/`Owner`; kiểm tra truy cập | 1.5 | [B2], [B5], [G23], [G31], [G54] | Bucket có tags đúng; tài liệu không public. Block Public Access/versioning là lựa chọn bảo mật/khôi phục của nhóm [D] |
 | Sinh/chuẩn hóa bộ ≥30 biểu mẫu mô phỏng, có hợp đồng/đơn từ và ground truth | 2 | [B1], [B2], [D] | Đã sinh lại 30 tài liệu tiếng Anh (21 PDF, 9 JPG); CSV có 319 dòng dữ liệu + header, field là slug tiếng Anh; điều kiện benchmark đã đạt |
-| Viết query config JSON theo loại giấy tờ, có câu hỏi và alias | 1.5 | [B1], [D] | Đã có `config/query-config.json` cho 9 loại giấy tờ; `config/check_query_config.py` soát alias trùng, hạn mức query/page và độ phủ field so với `ground-truth.csv` (chạy được, kết quả OK). Còn đối chiếu alias với block `QUERY` thật sau lần chạy thử |
+| Viết query config JSON theo loại giấy tờ, có câu hỏi và alias | 1.5 | [B1], [D] | Đã có `config/query-config.json` cho 9 loại giấy tờ, đã merge vào `main` (merge commit `b44ac21`) và bỏ trường `mode` vì nhánh xử lý được xác định từ `contentType`; `config/check_query_config.py` chạy sạch. Còn đối chiếu alias với block `QUERY` thật sau lần chạy thử |
 
 ### SV2, 9.5 giờ
 
@@ -50,7 +50,7 @@ Mỗi task có cột **Căn cứ gốc**. Mã `B` trỏ tới trích đoạn bri
 |---|---:|---|---|
 | Xác nhận remote Git, ghi tên nhóm và Project No; chuẩn hóa tag `Project`/`Owner` | 1 | [B5], [G23], [G31], [G43], [G53] | Remote `origin` đã cấu hình; README có ID dự án; commit history của cả hai cần có đóng góp. Nếu Project No chưa cấp, hỏi giảng viên trước khi tạo tài nguyên cần tag |
 | Làm preflight Learner Lab: region, LabRole, quota, chi phí, không tạo IAM role | 0.5 | [B5], [G23], [D] | Ghi account/region và quota trước khi tạo; không vượt Lambda concurrency 10 hay giới hạn Lab khác |
-| Tạo DynamoDB table; chọn `docId` làm partition key; gắn tag và ghi thử item | 2 | [B1], [B2], [B5], [G23], [G32] | Đọc lại item bằng CLI, có tags đúng; `docId` là schema do nhóm chọn [D] |
+| Tạo DynamoDB table; chọn `docId` làm partition key; gắn tag và ghi thử item | 2 | [B1], [B2], [B5], [G23], [G32] | Đọc lại item bằng CLI, có tags đúng; chốt schema nội bộ theo [hợp đồng API](architecture/api-contract.md), gồm các thuộc tính cần cho `jobId`, `lockUntil`, `analyzeStartedAt`, `etag`, trạng thái và kết quả; `docId` là schema do nhóm chọn [D] |
 | Tạo Lambda khung, dùng LabRole hiện có và gắn tag | 1.5 | [B1], [B2], [B5], [G23], [G32] | Function chạy được; không tạo IAM role mới. In biến môi trường chỉ là smoke check [D] |
 | Gọi thử AnalyzeDocument với Queries trên 2–3 mẫu ngôn ngữ đã xác nhận, lưu response nhỏ phục vụ parser | 3 | [B1], [G32], [D] | Chỉ chạy sau khi chốt language support; response cho thấy `QUERY`/`QUERY_RESULT`; số 2–3 và lưu response là phương pháp thử do nhóm chọn |
 | Ghi worklog tuần 1 | 1.5 | [B5], [G21], [G31], [G46] | Worklog đúng người, giờ thực tế ≥8 giờ/người trong tuần, có evidence |
@@ -63,19 +63,19 @@ Chỉ task chạy thử Textract cần file mẫu của SV1. Tự viết 3 câu 
 
 | Task | Giờ | Căn cứ gốc | Xong khi |
 |---|---:|---|---|
-| Chọn và triển khai luồng xử lý Textract cho định dạng mẫu; nếu dùng PDF nhiều trang thì dùng API async, lấy đủ trang kết quả | 3 | [B1], [G32], [D] | Xử lý được định dạng thực có trong `samples/`, phân trang và thất bại. Async là lựa chọn theo định dạng; brief không bắt buộc PDF nhiều trang |
+| Chọn và triển khai luồng xử lý Textract cho định dạng mẫu theo [hợp đồng API](architecture/api-contract.md) | 3 | [B1], [G32], [D] | PNG/JPEG đi `AnalyzeDocument` đồng bộ; PDF đi `StartDocumentAnalysis` bất đồng bộ và lấy đủ trang qua `GetDocumentAnalysis`; xử lý đúng mã 200/202 và cập nhật trạng thái theo contract. Đây là lựa chọn kỹ thuật theo bộ mẫu [D] |
 | Viết parser cho `QUERY`/`QUERY_RESULT`, có nhánh không tìm thấy | 2.5 | [B1], [G52], [D] | Có test parser trên response đã lưu; unit test là phương pháp kiểm tra nhóm chọn |
 | Ghi kết quả trích xuất/confidence vào DynamoDB và lưu response thô nếu cần | 1.5 | [B1], [B2], [G52], [D] | UI đọc được trường và confidence; schema/prefix `raw/` là thiết kế; tuân giới hạn item |
-| Xử lý lỗi đầu vào, job thất bại và tài liệu ngoài giới hạn hỗ trợ | 1.5 | [B1], [G52] | Trạng thái/lỗi được ghi nhận và không làm mất trạng thái tài liệu |
+| Xử lý lỗi đầu vào, job thất bại và tài liệu ngoài giới hạn hỗ trợ theo [hợp đồng API](architecture/api-contract.md) | 1.5 | [B1], [G52], [D] | Trả đúng envelope/mã lỗi; ghi `FAILED` với mã `TEXTRACT_TIMEOUT` hoặc `INTERRUPTED` khi phù hợp; chạy lại từ `DONE`/`FAILED` phải xóa kết quả cũ; không để item kẹt ở `ANALYZING` sau lỗi có thể phục hồi |
 | Kiểm thử trên 3 tài liệu đại diện, gồm mẫu nhiều trang nếu pipeline chọn hỗ trợ | 1.5 | [B4], [G32], [G55], [D] | Lưu kết quả/evidence; cỡ mẫu 3 là smoke test, không thay thế đánh giá trên bộ ≥30 |
 
 ### SV2, 10 giờ
 
 | Task | Giờ | Căn cứ gốc | Xong khi |
 |---|---:|---|---|
-| Tạo API Gateway cho upload/list/detail tài liệu | 2.5 | [B1], [B2], [G32], [D] | Các thao tác giao diện gọi được; route `POST/GET /documents` là hợp đồng API do nhóm chọn |
-| Nối API Gateway với Lambda và cấu hình CORS theo origin giao diện | 1.5 | [B2], [G32], [D] | Giao diện gọi được API trên trình duyệt; CORS là chi tiết tích hợp web |
-| Làm giao diện để upload/xem kết quả, confidence và tài liệu gốc | 4 | [B1], [G52] | Các sản phẩm giao diện/confidence hoạt động. S3 static hosting và presigned URL là phương án triển khai [D] |
+| Tạo API Gateway cho các route bắt buộc theo [hợp đồng API](architecture/api-contract.md) | 2.5 | [B1], [B2], [G32], [D] | `POST /documents`, `POST /documents/{docId}/analyze` và `GET /documents/{docId}` gọi được; upload file là browser `PUT` trực tiếp lên S3 bằng presigned URL, không gửi file qua API Gateway. List/raw là route tùy chọn, làm sau luồng chính [D] |
+| Nối API Gateway với Lambda; cấu hình và kiểm tra CORS API Gateway lẫn bucket S3 | 1.5 | [B2], [G32], [D] | `OPTIONS`/CORS của API hoạt động và browser dùng được bucket qua presigned URL (`PUT` để upload; `GET` nếu giao diện đọc raw trực tiếp); kiểm tra bằng trình duyệt. Hai cấu hình CORS là hai phần riêng [D] |
+| Làm giao diện theo luồng trong [hợp đồng API](architecture/api-contract.md): khởi tạo, PUT S3, analyze, xem trạng thái/kết quả | 4 | [B1], [G52], [D] | UI dùng mã 200/202 để quyết định đọc kết quả hay poll `GET`; hiển thị confidence và phân biệt không tìm thấy với confidence thấp. S3 static hosting và presigned URL là phương án triển khai [D] |
 | Phân biệt trực quan confidence thấp với query không có kết quả | 1 | [B1], [G52], [D] | Người xem nhận ra hai trạng thái; không xây workflow phê duyệt Phase 3 trong Phase 1 |
 | Ghi worklog tuần 2 | 1 | [B5], [G21], [G32], [G46] | Worklog đúng người và giờ thực tế ≥8 giờ/người trong tuần |
 
@@ -148,8 +148,8 @@ Khuyến nghị chốt một AWS Learner Lab account làm môi trường deploy 
 |---|---|---|
 | SV2 chạy thử AnalyzeDocument | 2 đến 3 file mẫu tiếng Anh của SV1 | Đã gỡ: `samples/` có 30 tài liệu tiếng Anh, đúng nhóm ngôn ngữ Queries/FORMS hỗ trợ; SV2 chạy thử được ngay |
 | SV1 kiểm tra LabRole và SNS | Không chờ ai, nhưng làm trước khi vẽ kiến trúc v1 | Không biết có dùng SNS được không thì vẽ sai luồng hoàn tất và phải vẽ lại ở tuần 2 |
-| SV1 viết `config/query-config.json` | Bản v1 đã có, chưa cần chờ ai | Alias đặt theo phỏng đoán dễ lệch với block `QUERY` thật; sau lần chạy thử của SV2 phải đối chiếu lại trước khi parser tuần 2 bám vào |
-| SV2 chốt schema DynamoDB (`docId` và các thuộc tính) | Không chờ ai | SV1 viết code ghi DynamoDB tuần 2 mà chưa biết key thì phải sửa cả hai bên. Chốt trong tuần 1, ghi vào README |
+| SV1 viết `config/query-config.json` | Bản v1 đã có trên nhánh `sv1/query-config`; chờ thống nhất contract trước khi merge vào `main` | Khi merge, bỏ `mode` khỏi config và chạy checker; alias vẫn cần đối chiếu với block `QUERY` thật sau lần chạy thử trước khi parser tuần 2 bám vào |
+| SV2 chốt schema DynamoDB (`docId` và các thuộc tính) | [Hợp đồng API](architecture/api-contract.md) và thiết kế item của SV2 | Chốt partition key cùng các thuộc tính nội bộ cần cho trạng thái/job/lease/kết quả; ghi schema vào README để SV1 map API theo cùng một hình dạng |
 
 ### Tuần 2, tuần nhiều phụ thuộc nhất
 
@@ -158,10 +158,10 @@ Khuyến nghị chốt một AWS Learner Lab account làm môi trường deploy 
 | SV1 dựng luồng async | Bucket S3 và file PDF nhiều trang của tuần 1, quyết định về LabRole | Đây là đường găng. Hai thứ kia phải xong trong tuần 1, không dời sang tuần 2 |
 | SV1 viết parser kèm unit test | Response JSON SV2 lưu ở tuần 1 | Chưa có thì SV1 tự gọi một lần, hoặc test bằng response giả đúng cấu trúc block |
 | SV1 ghi kết quả vào DynamoDB | Bảng và schema `docId` của SV2 | Không có bảng thì viết hàm ghi trước, chạy thử bằng bảng tạm |
-| SV2 dựng API Gateway và tích hợp Lambda | Handler Lambda của SV1 | Chốt hợp đồng request/response ngay ngày đầu tuần 2: body gửi lên, mã trạng thái, các trường trả về. SV2 dựng route với Lambda giả trả dữ liệu mẫu, nối vào handler thật khi SV1 xong |
-| SV2 làm giao diện | Cùng hợp đồng đó, và logic presigned URL do phía server sinh | Server sinh URL, client chỉ hiển thị. Không để client tự ký, vì khoá không được nằm trong trình duyệt |
-| SV2 bật CORS | API đã deploy | Làm sau khi có endpoint thật, thử bằng trình duyệt chứ không chỉ bằng curl |
-| SV2 đánh dấu confidence thấp | Ngưỡng do SV1 chốt trong code, và cách phân biệt "không tìm thấy" với "confidence bằng 0" | Thống nhất một con số ngưỡng và một quy ước trong tuần 2, cả hai dùng chung |
+| SV2 dựng API Gateway và tích hợp Lambda | Handler Lambda của SV1; [hợp đồng API](architecture/api-contract.md) được SV2 rà soát/chốt | Dựng mock theo ba route bắt buộc và đúng response/status của contract; nối handler thật khi SV1 xong. Upload là PUT trực tiếp lên S3 bằng presigned URL |
+| SV2 làm giao diện | Cùng [hợp đồng API](architecture/api-contract.md), và presigned URL do server sinh | UI không tự ký URL; sau `/analyze`, dựa vào 200/202 để hiển thị kết quả hoặc poll `GET` |
+| SV2 bật CORS | API và bucket S3 đã deploy/có origin giao diện | Cấu hình CORS riêng cho API Gateway và bucket; thử JSON API và upload PUT từ trình duyệt, không chỉ bằng curl |
+| SV2 đánh dấu confidence thấp | `lowConfidenceThreshold` trong response API và quy ước null/0 trong contract | Dùng ngưỡng server trả về; phân biệt query không tìm thấy (`value`/`confidence` null) với confidence bằng 0, không hard-code ngưỡng ở UI |
 | SV2 đọc log theo `docId` (tuần 3) | Định dạng log do SV1 quyết trong code | Chốt format ngay tuần 2: mỗi dòng có `docId`, bước đang chạy, thời gian |
 
 ### Tuần 3

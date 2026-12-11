@@ -29,7 +29,7 @@ Vi phạm mấy cái dưới đây là mất điểm cả bài, có khi mất lu
 | Hạng mục | Luật |
 |---|---|
 | Region | Chỉ us-east-1 và us-west-2 |
-| IAM | Không tạo user/group/role. Dùng LabRole, EC2 dùng LabInstanceProfile |
+| IAM | Không tạo user/group/role. Dùng LabRole, EC2 dùng LabInstanceProfile. Readme ghi rõ: được tạo service-linked role, và dịch vụ tự tạo role hộ thì thường được, nhưng role thường thì không |
 | EC2 | Chỉ loại nano đến large, On-Demand. Tối đa 9 instance chạy và 32 vCPU mỗi Region |
 | EBS | ≤ 100 GB, gp2/gp3/sc1/standard, không provisioned IOPS |
 | Lambda | Tối đa 10 concurrent executions |
@@ -38,7 +38,19 @@ Vi phạm mấy cái dưới đây là mất điểm cả bài, có khi mất lu
 
 Với đề tài này gần như không cần EC2. Frontend tĩnh để trên S3 là đủ, đỡ tốn credit và không đụng giới hạn instance.
 
-Credential của lab hết hạn theo từng session. Mỗi lần mở lab phải lấy lại ở AWS Details rồi cập nhật `~/.aws/credentials`. Đừng hardcode key vào code, cũng đừng commit file credentials.
+### Chi tiết lấy từ Readme chính thức của Lab
+
+Bản lưu nguyên văn ở [reference/learner-lab-readme.md](reference/learner-lab-readme.md), Readme ghi cập nhật 2025-06-24. Mấy điểm dưới đây khác hoặc bổ sung cho bảng trên:
+
+- Môi trường long-lived. Hết giờ thì session kết thúc nhưng dữ liệu và tài nguyên vẫn còn, mở session sau vẫn thấy. EC2 đang chạy bị stop khi hết session rồi tự start lại ở session sau, nên quên là mất budget; SageMaker notebook thì không tự start.
+- Budget hiển thị lấy từ AWS Budgets, cập nhật 8 đến 12 giờ một lần, nên số trên màn hình có thể chậm hơn chi tiêu thật. Vượt budget là account bị disable và tài nguyên bị xoá, không chỉ hết credit.
+- Nút Reset đưa account về trạng thái ban đầu, xoá sạch tài nguyên đã tạo, và không hoàn lại budget. Không bấm.
+- CloudShell có sẵn AWS CLI, Python 3, boto3 và credential đã cấu hình. Việc chạy thử và thao tác CLI nên làm trong CloudShell thay vì cài CLI ở máy rồi dán key.
+- Account đã có sẵn tài nguyên nền: IAM, 2 Lambda function, vài security group và tài nguyên VPC. Đừng nhầm là của nhóm. Dùng Tag Editor, chọn cả `us-east-1` và `us-west-2`, để tìm tài nguyên mình tạo khi dọn dẹp và chụp evidence.
+- Dịch vụ của đồ án đều có trong danh sách cho phép: Textract, S3, Lambda, DynamoDB, API Gateway, SNS, SQS, CloudWatch, CloudFormation, Secrets Manager, KMS. CloudFormation, SNS, SQS, DynamoDB, Lambda, API Gateway, Secrets Manager và KMS đều ghi "can assume the LabRole IAM role". Riêng dòng Textract không có ghi chú đó, nên vẫn phải kiểm tra trust policy của LabRole như mục 7.
+- Readme xếp NAT Gateway vào nhóm tài nguyên compute đốt budget nhanh nhất, cùng EC2 và RDS. Đây là căn cứ để không dựng VPC riêng kèm NAT.
+
+Credential của lab hết hạn theo từng session. Mỗi lần mở lab phải lấy lại ở AWS Details rồi cập nhật `~/.aws/credentials`, hoặc dùng CloudShell để khỏi phải dán key. Đừng hardcode key vào code, cũng đừng commit file credentials.
 
 ## 3. Timeline
 
@@ -164,7 +176,7 @@ Chỉ chốt thiết kế/code end-to-end sau khi nhóm có thể trả lời v�
 
 ## 7.3 Trạng thái repo tại 11/12/2026
 
-**Đã có:** 30 tài liệu mẫu tiếng Anh trong `samples/` (21 PDF, 9 JPG), `ground-truth.csv` (319 dòng dữ liệu + 1 header, 320 dòng vật lý), script sinh mẫu, field là slug tiếng Anh. Bộ mẫu đã qua cổng ngôn ngữ: tiếng Anh là ngôn ngữ chung duy nhất của cả Queries và FORMS. `config/query-config.json` đã có cho 9 loại giấy tờ (nhiều nhất 18 query/loại, trong hạn mức async 30); `config/check_query_config.py` chạy sạch: alias không trùng trong từng loại, không vượt hạn mức theo số trang thật trong CSV, và phủ đủ field hai chiều với ground truth.
+**Đã có:** 30 tài liệu mẫu tiếng Anh trong `samples/` (21 PDF, 9 JPG), `ground-truth.csv` (319 dòng dữ liệu + 1 header, 320 dòng vật lý), script sinh mẫu, field là slug tiếng Anh. Bộ mẫu đã qua cổng ngôn ngữ: tiếng Anh là ngôn ngữ chung duy nhất của cả Queries và FORMS. `config/query-config.json` đã có cho 9 loại giấy tờ (nhiều nhất 18 query/loại, trong hạn mức async 30) và đã merge vào `main` (merge commit `b44ac21`); trường `mode` đã bỏ vì nhánh xử lý do đuôi file quyết định. `config/check_query_config.py` chạy sạch: alias không trùng trong từng loại, không vượt hạn mức theo số trang thật trong CSV và theo đuôi file của từng loại, và phủ đủ field hai chiều với ground truth.
 
 **Chưa thấy trong working tree:** architecture diagram, mã Lambda/API/UI, IaC, test/evidence AWS và worklog có nội dung. `Project No` vẫn là `P___`, hiện chưa có số. `README.md` ghi repo đã có người/ID nhưng chưa có Project No.
 
