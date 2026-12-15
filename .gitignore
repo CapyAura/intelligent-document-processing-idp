@@ -14,6 +14,9 @@ labsuser.ppk
 *.pem
 *.ppk
 
+# Local web config (account-specific API base URL)
+src/web/config.js
+
 # Build và deploy
 .aws-sam/
 cdk.out/

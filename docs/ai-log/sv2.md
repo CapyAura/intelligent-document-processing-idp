@@ -25,6 +25,16 @@ Cách sử dụng Amazon Textract Bulk Document Uploader để kiểm thử Anal
 |---|---|---|---|---|---|
 | | | | | | |
 
+Dùng Antigravity - Gemini 4 Hydrogen
+Xây dựng giao diện Frontend và Mock API theo API contract v0.8, hỗ trợ upload tài liệu, xử lý đồng bộ/bất đồng bộ, polling, hiển thị kết quả và confidence.
+Rà soát mã nguồn Frontend để đảm bảo đáp ứng API contract và yêu cầu SV2.
+Hướng dẫn kiểm thử quy trình xử lý tài liệu PNG/JPEG và PDF đồng bộ/bất đồng bộ, xác minh các tình huống lỗi HTTP, kiểm tra giao diện Responsive và Browser Console, đồng thời rà soát cú pháp JavaScript và thông tin nhạy cảm trước khi commit.
+
+Dùng ChatGPT GPT 6
+Hướng dẫn tạo REST API Gateway trên AWS Console, tạo ba resource bắt buộc, cấu hình các method POST/GET và OPTIONS, thiết lập CORS và triển khai stage prod.
+Hướng dẫn sử dụng AWS CLI để kiểm tra REST API, API ID, resource ID, stage deployment và danh sách resource/method đã tạo.
+Hướng dẫn kiểm thử CORS preflight và gửi HTTP request đến ba endpoint API Gateway bằng PowerShell/curl.exe; phân tích status code và response.
+
 ## Tuần 3 (18/12 - 25/12)
 
 | Ngày | Công cụ / model | Prompt | Phần AI tạo ra | Đã sửa gì, kiểm tra thế nào | Commit |

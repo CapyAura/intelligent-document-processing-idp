@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IDP Document Processing – SV2 Frontend (Mock API)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">IDP</div>
+        <div>
+          <h1>Intelligent Document Processing</h1>
+          <p class="subtitle">Amazon Textract Queries Frontend &bull; API Contract v0.8</p>
+        </div>
+      </div>
+      <div class="demo-badge-group">
+        <span id="modeBadge" class="badge badge-demo">DEMO MODE &ndash; MOCK API</span>
+        <span class="mode-note">Simulated local API &amp; upload &bull; No real AWS calls</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Config / Query Config notice banner -->
+    <div id="configNotice" class="alert alert-info hidden" role="status"></div>
+
+    <!-- Mock Scenario Control Panel (shown only in Mock API mode) -->
+    <section id="mockControlsCard" class="card mock-controls-card" aria-labelledby="mockControlsHeading">
+      <div class="mock-controls-row">
+        <div>
+          <h2 id="mockControlsHeading" class="section-title-sm">Mock API Scenario</h2>
+          <p class="help-text">
+            Test sync (PNG/JPEG &rarr; 200), async (PDF &rarr; 202 + polling), FAILED jobs, and API contract error envelopes.
+          </p>
+        </div>
+        <div class="mock-select-wrap">
+          <label for="mockScenarioSelect" class="sr-only">Select mock scenario</label>
+          <select id="mockScenarioSelect" class="form-control">
+            <!-- Populated dynamically by app.js -->
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <!-- Left Column: Upload Form -->
+      <section class="card upload-card" aria-labelledby="uploadHeading">
+        <div class="card-header">
+          <h2 id="uploadHeading">1. Upload Document</h2>
+          <span class="pill">PDF, PNG, JPEG</span>
+        </div>
+
+        <form id="uploadForm" novalidate>
+          <div class="form-group">
+            <label for="documentTypeSelect" class="form-label">
+              Document Type <span class="required">*</span>
+            </label>
+            <select id="documentTypeSelect" class="form-control" required>
+              <!-- Populated from config/query-config.json or fallback keys -->
+            </select>
+            <p id="queryConfigHint" class="help-text">Loading query configuration...</p>
+          </div>
+
+          <div class="form-group">
+            <label for="fileInput" class="form-label">
+              Document File <span class="required">*</span>
+            </label>
+            <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Choose or drop a PDF, PNG, or JPEG file">
+              <input
+                id="fileInput"
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                class="file-input-hidden"
+              >
+              <div class="drop-zone-content">
+                <span class="drop-icon" aria-hidden="true">&#128196;</span>
+                <p class="drop-title">Click to choose a file or drag and drop here</p>
+                <p class="drop-subtitle">Supported: PDF (async), PNG &amp; JPEG (sync) &bull; TIFF is rejected</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected File Summary -->
+          <div id="selectedFileCard" class="selected-file-card hidden" aria-live="polite">
+            <div class="selected-file-header">
+              <strong id="selectedFileName" class="file-name"></strong>
+              <div class="file-actions">
+                <button type="button" id="replaceFileBtn" class="btn btn-secondary btn-sm">Replace</button>
+                <button type="button" id="removeFileBtn" class="btn btn-danger-outline btn-sm">Remove</button>
+              </div>
+            </div>
+            <dl class="file-meta-grid">
+              <div>
+                <dt>MIME Type</dt>
+                <dd id="selectedFileType"></dd>
+              </div>
+              <div>
+                <dt>File Size</dt>
+                <dd id="selectedFileSize"></dd>
+              </div>
+              <div>
+                <dt>Expected Mode</dt>
+                <dd id="selectedFileMode"></dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Inline validation error -->
+          <div id="validationError" class="alert alert-error hidden" role="alert"></div>
+
+          <div class="form-actions">
+            <button type="submit" id="submitBtn" class="btn btn-primary" disabled>
+              Create &amp; Analyze Document
+            </button>
+            <button type="button" id="resetBtn" class="btn btn-secondary">
+              Reset / New Document
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Processing Workflow -->
+      <section class="card workflow-card" aria-labelledby="workflowHeading">
+        <div class="card-header">
+          <h2 id="workflowHeading">2. Processing Workflow</h2>
+          <span id="workflowSpinner" class="spinner-pill hidden">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="workflowSpinnerText">Processing...</span>
+          </span>
+        </div>
+
+        <ol class="stepper" id="workflowStepper">
+          <li class="step-item" data-step="create">
+            <div class="step-indicator">1</div>
+            <div class="step-body">
+              <div class="step-title-row">
+                <strong>Create Document</strong>
+                <span class="step-badge" id="stepCreateBadge">Pending</span>
+              </div>
+              <p class="step-desc"><code>POST /documents</code> &rarr; receive <code>docId</code>, upload URL, headers, and <code>maxUploadBytes</code></p>
+            </div>
+          </li>
+
+          <li class="step-item" data-step="upload">
+            <div class="step-indicator">2</div>
+            <div class="step-body">
+              <div class="step-title-row">
+                <strong>Upload File (Simulated PUT)</strong>
+                <span class="step-badge" id="stepUploadBadge">Pending</span>
+              </div>
+              <p class="step-desc">Check size vs <code>maxUploadBytes</code>, then simulated <code>PUT</code> with exact <code>uploadHeaders</code></p>
+            </div>
+          </li>
+
+          <li class="step-item" data-step="analyze">
+            <div class="step-indicator">3</div>
+            <div class="step-body">
+              <div class="step-title-row">
+                <strong>Start Analysis</strong>
+                <span class="step-badge" id="stepAnalyzeBadge">Pending</span>
+              </div>
+              <p class="step-desc"><code>POST /documents/{docId}/analyze</code> &rarr; <code>200</code> (sync) or <code>202</code> (async)</p>
+            </div>
+          </li>
+
+          <li class="step-item" data-step="poll">
+            <div class="step-indicator">4</div>
+            <div class="step-body">
+              <div class="step-title-row">
+                <strong>Fetch / Poll Result</strong>
+                <span class="step-badge" id="stepPollBadge">Pending</span>
+              </div>
+              <p class="step-desc">On <code>202</code>, poll <code>GET /documents/{docId}</code> every 2&ndash;3s until <code>DONE</code> or <code>FAILED</code></p>
+            </div>
+          </li>
+        </ol>
+
+        <!-- Upload Contract Details -->
+        <div id="uploadDetailsBox" class="upload-details hidden">
+          <h3>API Upload Instruction (Mocked)</h3>
+          <dl class="kv-list">
+            <div><dt>Method</dt><dd id="detailMethod"></dd></div>
+            <div><dt>Max Upload Bytes</dt><dd id="detailMaxBytes"></dd></div>
+            <div><dt>Exact Headers</dt><dd><code id="detailHeaders"></code></dd></div>
+            <div><dt>Mock Upload URL</dt><dd class="mono-wrap" id="detailUploadUrl"></dd></div>
+          </dl>
+        </div>
+
+        <!-- Request Timeline Log -->
+        <div class="timeline-box">
+          <h3>Request &amp; State Log</h3>
+          <ul id="activityLog" class="activity-log">
+            <li class="log-empty">Select a document type and file to begin.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Section: Results & Error Display -->
+    <section id="resultsSection" class="card results-card" aria-labelledby="resultsHeading">
+      <div class="card-header">
+        <h2 id="resultsHeading">3. Extraction Results</h2>
+        <span id="resultStatusBadge" class="status-badge status-idle">IDLE</span>
+      </div>
+
+      <!-- Empty State -->
+      <div id="resultsEmptyState" class="empty-state">
+        <p>No document has been analyzed yet. Upload a PDF, PNG, or JPEG file and click <strong>Create &amp; Analyze Document</strong>.</p>
+      </div>
+
+      <!-- Error State Panel -->
+      <div id="errorResultPanel" class="error-panel hidden" role="alert">
+        <div class="error-panel-header">
+          <span class="error-code-badge" id="errorCodeBadge">ERROR</span>
+          <span class="error-http-meta" id="errorHttpMeta"></span>
+        </div>
+        <p id="errorMessageText" class="error-message"></p>
+      </div>
+
+      <!-- Document Metadata Summary -->
+      <div id="docSummaryGrid" class="doc-summary-grid hidden">
+        <div class="summary-item">
+          <span class="summary-label">Document ID</span>
+          <span id="resDocId" class="summary-value mono-wrap"></span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Filename</span>
+          <span id="resFilename" class="summary-value"></span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Document Type</span>
+          <span id="resDocType" class="summary-value"></span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Processing Status</span>
+          <span id="resStatus" class="summary-value"></span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Processing Mode</span>
+          <span id="resMode" class="summary-value"></span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Page Count</span>
+          <span id="resPageCount" class="summary-value"></span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Server Threshold</span>
+          <span id="resThreshold" class="summary-value"></span>
+        </div>
+      </div>
+
+      <!-- Extracted Fields Container -->
+      <div id="fieldsContainer" class="fields-container hidden">
+        <div class="fields-toolbar">
+          <h3>Extracted Fields</h3>
+          <div class="legend" aria-label="Confidence state legend">
+            <span class="legend-item legend-high"><span class="dot"></span> Above/equal threshold</span>
+            <span class="legend-item legend-low"><span class="dot"></span> Below threshold (incl. 0%)</span>
+            <span class="legend-item legend-missing"><span class="dot"></span> Not found (null)</span>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="fields-table">
+            <thead>
+              <tr>
+                <th>Field Alias</th>
+                <th>Extracted Value</th>
+                <th>Confidence</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="fieldsTableBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer container">
+    <p>
+      SV2 Week 2 Frontend &bull; Vanilla HTML/CSS/JS &bull; Conforms to <code>docs/architecture/api-contract.md</code> (v0.8) &amp; <code>config/query-config.json</code>.
+    </p>
+  </footer>
+
+  <!-- Load safe sample defaults first, then optional local overrides (gitignored) -->
+  <script src="config.sample.js"></script>
+  <script src="config.js" onerror="console.info('Optional config.js not found; using config.sample.js defaults.')"></script>
+  <script src="mock-api.js"></script>
+  <script src="api-client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
