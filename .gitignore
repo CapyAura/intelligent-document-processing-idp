@@ -20,6 +20,7 @@ src/web/config.js
 # Build và deploy
 .aws-sam/
 cdk.out/
+build/
 node_modules/
 
 # Ảnh evidence có Account ID, giữ ngoài repo; nộp kèm zip
