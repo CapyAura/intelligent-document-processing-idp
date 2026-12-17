@@ -1,6 +1,6 @@
-# Hợp đồng API giữa backend và web (nháp v0.9)
+# Hợp đồng API giữa backend và web (nháp v0.10)
 
-SV1 soạn 11/12/2026, sửa tới v0.8 cùng ngày sau sáu vòng góp ý và bản quyết định của SV2. V0.9 ngày 17/12/2026 thêm xác nhận schema sau khi handler chạy trên Lambda. Bản này chưa phải bản chốt: mục nào ghi "cần SV2 chốt" thì phải có ý kiến của SV2 trước khi viết code bám theo.
+SV1 soạn 11/12/2026, sửa tới v0.8 cùng ngày sau sáu vòng góp ý và bản quyết định của SV2. V0.9 ngày 17/12/2026 thêm xác nhận schema sau khi handler chạy trên Lambda; v0.10 cùng ngày thêm CORS ở phía Lambda. Bản này chưa phải bản chốt: mục nào ghi "cần SV2 chốt" thì phải có ý kiến của SV2 trước khi viết code bám theo.
 
 Vì mỗi người deploy toàn bộ stack vào account Learner Lab riêng, base URL của hai bên khác nhau. Hợp đồng này chỉ ràng buộc hình dạng request và response. Mỗi bên tự cấu hình base URL của account mình, không commit giá trị của account kia.
 
@@ -42,9 +42,15 @@ Stage mặc định là `/prod`. Tên stage và tên route do SV2 chốt khi d�
 
 ## CORS
 
-Có hai chỗ CORS riêng biệt, dễ nhầm là một:
+Có ba chỗ CORS riêng biệt, dễ nhầm là một:
 
 **API Gateway**, cho các request JSON: origin của bucket web, method `GET`, `POST`, `OPTIONS`, header `Content-Type`. `OPTIONS` trả 200 từ MOCK integration, không đẩy sang Lambda.
+
+**Lambda**, cho response của ba route. Với Lambda Proxy Integration, API Gateway chuyển nguyên response của Lambda ra browser và không tự thêm header CORS; Gateway Responses chỉ áp cho lỗi do chính API Gateway sinh ra (chặn quyền, quá thời gian), không áp cho mã 4xx/5xx mà Lambda tự trả. Nên `_json()` trong `src/backend/handler.py` gắn `Access-Control-Allow-Origin` cho mọi response, kể cả response lỗi, lấy từ biến môi trường `ALLOWED_ORIGIN` và mặc định `*`. Mặc định `*` được vì API không dùng cookie hay credential, phần xác thực thật nằm ở presigned URL.
+
+Đừng trỏ method `OPTIONS` sang Lambda: handler không có nhánh `OPTIONS` nên sẽ trả 404, và preflight của browser coi mã khác 2xx là hỏng, dù response có kèm header CORS. `Access-Control-Allow-Methods` và `Access-Control-Allow-Headers` cũng chỉ cần trên response `OPTIONS`, tức là ở MOCK integration; thêm chúng vào mọi response JSON của Lambda là thừa.
+
+`ALLOWED_ORIGIN` nhận đúng một origin. Muốn vừa chạy local vừa chạy web trên S3 cùng lúc thì đổi sang danh sách ngăn bằng dấu phẩy rồi trả lại đúng `Origin` của request; chưa cần nên chưa làm.
 
 **Bucket tài liệu**, cho request PUT của browser. Cấu hình CORS của API Gateway không áp dụng cho request này vì nó đi thẳng tới S3. Bucket cần một rule như sau:
 
@@ -331,3 +337,4 @@ Lịch sử phiên bản:
 | v0.7 | 11/12/2026 | Sửa theo góp ý vòng 6: bước 3 khi bắt đầu lượt analyze mới xoá luôn `fields`, `pageCount`, `error` của lần trước, không chỉ `jobId` với `lockUntil`, để phục hồi `INTERRUPTED` dựa vào điều kiện "chưa có kết quả lẫn `jobId`" vẫn đúng khi chạy lại từ `DONE` hoặc `FAILED`; nói rõ ba thuộc tính đó là `null`/chưa có suốt lúc `ANALYZING` |
 | v0.8 | 11/12/2026 | Ghi nhận quyết định của SV2 trong `SV2-DECISIONS.md`: stage `prod`, schema item `idp-documents`, CORS hai nơi, web config đặt ở `src/web/`; sửa đường dẫn `web/` thành `src/web/` và câu "ba trường đầu là nội bộ" thành "cả bốn trường này" |
 | v0.9 | 17/12/2026 | Ghi xác nhận của SV1 sau khi đối chiếu `src/backend/handler.py` với schema mục 3 `SV2-DECISIONS.md`: đủ thuộc tính trừ `s3Bucket` (bucket lấy từ biến môi trường `DOCS_BUCKET`), đường dẫn web config khớp từ v0.8 |
+| v0.10 | 17/12/2026 | Thêm chỗ CORS thứ ba: Lambda trả `Access-Control-Allow-Origin` cho mọi response vì Proxy Integration không tự thêm header, origin lấy từ biến môi trường `ALLOWED_ORIGIN` mặc định `*`; ghi rõ `OPTIONS` phải giữ ở MOCK integration và hai header Allow-Methods/Allow-Headers không đặt trong Lambda |

@@ -22,6 +22,10 @@ from query_parser import parse_queries
 
 TABLE_NAME = os.environ.get("TABLE_NAME", "idp-documents")
 DOCS_BUCKET = os.environ.get("DOCS_BUCKET", "")
+# Lambda Proxy Integration chuyển nguyên response của Lambda ra browser, API Gateway
+# không tự thêm header CORS. Mặc định "*" vì API không dùng cookie/credential,
+# xác thực thật nằm ở presigned URL. Account nào có origin cố định thì đặt env.
+ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
 MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_BYTES") or 5242880)
 LOW_CONFIDENCE_THRESHOLD = int(os.environ.get("LOW_CONFIDENCE_THRESHOLD") or 80)
 
@@ -95,9 +99,15 @@ def _log(level, step, doc_id=None, **fields):
 
 
 def _json(status, body):
+    # ponytail: chỉ Allow-Origin, không Allow-Methods/Allow-Headers. Hai header kia chỉ
+    # cần trên preflight OPTIONS, mà OPTIONS trả từ MOCK integration ở API Gateway
+    # (api-contract.md muc CORS), không đi qua Lambda.
     return {
         "statusCode": status,
-        "headers": {"Content-Type": "application/json; charset=utf-8"},
+        "headers": {
+            "Content-Type": "application/json; charset=utf-8",
+            "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+        },
         "body": json.dumps(body, ensure_ascii=False, default=str),
     }
 
