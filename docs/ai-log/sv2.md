@@ -29,11 +29,17 @@ Dùng Antigravity - Gemini 4 Hydrogen
 Xây dựng giao diện Frontend và Mock API theo API contract v0.8, hỗ trợ upload tài liệu, xử lý đồng bộ/bất đồng bộ, polling, hiển thị kết quả và confidence.
 Rà soát mã nguồn Frontend để đảm bảo đáp ứng API contract và yêu cầu SV2.
 Hướng dẫn kiểm thử quy trình xử lý tài liệu PNG/JPEG và PDF đồng bộ/bất đồng bộ, xác minh các tình huống lỗi HTTP, kiểm tra giao diện Responsive và Browser Console, đồng thời rà soát cú pháp JavaScript và thông tin nhạy cảm trước khi commit.
+Triển khai Real API Transport trong [api-client.js] và thêm test tại [test-api-client.js].
 
 Dùng ChatGPT GPT 6
 Hướng dẫn tạo REST API Gateway trên AWS Console, tạo ba resource bắt buộc, cấu hình các method POST/GET và OPTIONS, thiết lập CORS và triển khai stage prod.
 Hướng dẫn sử dụng AWS CLI để kiểm tra REST API, API ID, resource ID, stage deployment và danh sách resource/method đã tạo.
 Hướng dẫn kiểm thử CORS preflight và gửi HTTP request đến ba endpoint API Gateway bằng PowerShell/curl.exe; phân tích status code và response.
+Kiểm tra cấu hình CORS ở backend, chạy unit test, đóng gói (build) gói triển khai Lambda và kiểm tra tính hợp lệ của tệp ZIP trước khi triển khai.
+Triển khai gói backend đã cập nhật lên tài khoản AWS của SV2, cấu hình các biến môi trường (environment variables) cần thiết, đồng thời kiểm tra việc thực thi Lambda và các phản hồi CORS.
+Cấu hình và kiểm tra các route bắt buộc của API Gateway, tích hợp Lambda Proxy, các phương thức OPTIONS MOCK, quyền gọi hàm (invocation permissions) và việc triển khai trên môi trường production (production stage).
+Kết nối API Client ở frontend với API Gateway đã triển khai; triển khai các luồng tạo tài liệu, tải lên S3 bằng presigned URL, phân tích tài liệu và kiểm tra trạng thái kết quả (result polling) trong khi vẫn duy trì chế độ Mock Mode.
+Kiểm thử quy trình xử lý tài liệu thực tế đi qua API Gateway, S3, Lambda, Textract và DynamoDB; xác minh các phản hồi HTTP và kết quả dữ liệu trích xuất được.
 
 ## Tuần 3 (18/12 - 25/12)
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IDP Document Processing – SV2 Frontend (Mock API)</title>
+  <title>IDP Document Processing – SV2 Frontend</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,12 +13,12 @@
         <div class="brand-mark" aria-hidden="true">IDP</div>
         <div>
           <h1>Intelligent Document Processing</h1>
-          <p class="subtitle">Amazon Textract Queries Frontend &bull; API Contract v0.8</p>
+          <p class="subtitle">Amazon Textract Queries Frontend &bull; API Contract v0.10</p>
         </div>
       </div>
       <div class="demo-badge-group">
         <span id="modeBadge" class="badge badge-demo">DEMO MODE &ndash; MOCK API</span>
-        <span class="mode-note">Simulated local API &amp; upload &bull; No real AWS calls</span>
+        <span id="modeNote" class="mode-note">Simulated local API &amp; upload &bull; No real AWS calls</span>
       </div>
     </div>
   </header>
@@ -148,10 +148,10 @@
             <div class="step-indicator">2</div>
             <div class="step-body">
               <div class="step-title-row">
-                <strong>Upload File (Simulated PUT)</strong>
+                <strong id="uploadStepTitle">Upload File (Simulated PUT)</strong>
                 <span class="step-badge" id="stepUploadBadge">Pending</span>
               </div>
-              <p class="step-desc">Check size vs <code>maxUploadBytes</code>, then simulated <code>PUT</code> with exact <code>uploadHeaders</code></p>
+              <p class="step-desc" id="uploadStepDescription">Check size vs <code>maxUploadBytes</code>, then simulated <code>PUT</code> with exact <code>uploadHeaders</code></p>
             </div>
           </li>
 
@@ -180,12 +180,12 @@
 
         <!-- Upload Contract Details -->
         <div id="uploadDetailsBox" class="upload-details hidden">
-          <h3>API Upload Instruction (Mocked)</h3>
+          <h3 id="uploadInstructionTitle">API Upload Instruction (Mocked)</h3>
           <dl class="kv-list">
-            <div><dt>Method</dt><dd id="detailMethod"></dd></div>
+            <div><dt id="detailMethodLabel">Method</dt><dd id="detailMethod"></dd></div>
             <div><dt>Max Upload Bytes</dt><dd id="detailMaxBytes"></dd></div>
             <div><dt>Exact Headers</dt><dd><code id="detailHeaders"></code></dd></div>
-            <div><dt>Mock Upload URL</dt><dd class="mono-wrap" id="detailUploadUrl"></dd></div>
+            <div id="detailUrlRow"><dt id="detailUrlLabel">Mock Upload URL</dt><dd class="mono-wrap" id="detailUploadUrl"></dd></div>
           </dl>
         </div>
 

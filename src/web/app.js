@@ -220,6 +220,13 @@
     // DOM references
     const els = {
       modeBadge: document.getElementById("modeBadge"),
+      modeNote: document.getElementById("modeNote"),
+      uploadStepTitle: document.getElementById("uploadStepTitle"),
+      uploadStepDescription: document.getElementById("uploadStepDescription"),
+      uploadInstructionTitle: document.getElementById("uploadInstructionTitle"),
+      detailUrlRow: document.getElementById("detailUrlRow"),
+      detailUrlLabel: document.getElementById("detailUrlLabel"),
+      detailMethodLabel: document.getElementById("detailMethodLabel"),
       configNotice: document.getElementById("configNotice"),
       mockControlsCard: document.getElementById("mockControlsCard"),
       mockScenarioSelect: document.getElementById("mockScenarioSelect"),
@@ -269,26 +276,69 @@
       fieldsTableBody: document.getElementById("fieldsTableBody")
     };
 
+    function updateText(element, value) {
+      if (!element) return;
+      try {
+        element.textContent = value;
+      } catch (err) {
+        console.warn("Could not update a non-critical UI label:", err);
+      }
+    }
+
+    function toggleElementClass(element, className, shouldHaveClass) {
+      if (!element || !element.classList) return;
+      try {
+        element.classList.toggle(className, shouldHaveClass);
+      } catch (err) {
+        console.warn("Could not update a non-critical UI element:", err);
+      }
+    }
+
     function populateMockScenarios() {
-      if (!apiClient.isMockMode()) {
-        els.mockControlsCard.classList.add("hidden");
-        els.modeBadge.textContent = "LIVE API MODE";
+      const isLiveMode = !apiClient.isMockMode();
+
+      updateText(els.modeBadge, isLiveMode
+        ? "LIVE API MODE"
+        : "DEMO MODE – MOCK API");
+
+      updateText(els.modeNote, isLiveMode
+        ? "Real AWS API • S3 upload • Amazon Textract"
+        : "Simulated local API & upload • No real AWS calls");
+
+      updateText(els.uploadStepTitle, isLiveMode ? "Upload File (S3 PUT)" : "Upload File (Simulated PUT)");
+      updateText(els.uploadStepDescription, isLiveMode
+        ? "Check size vs maxUploadBytes, then upload directly to the S3 presigned URL using the exact signed uploadHeaders."
+        : "Check size vs maxUploadBytes, then simulated PUT with exact uploadHeaders.");
+      updateText(els.uploadInstructionTitle, isLiveMode
+        ? "S3 Upload Instruction (Live)"
+        : "API Upload Instruction (Mocked)");
+      updateText(els.detailMethodLabel, isLiveMode ? "Actual Method" : "Method");
+      updateText(els.detailUrlLabel, isLiveMode ? "Destination" : "Mock Upload URL");
+      toggleElementClass(els.detailUrlRow, "hidden", isLiveMode);
+
+      if (isLiveMode) {
+        toggleElementClass(els.mockControlsCard, "hidden", true);
         return;
       }
 
-      const scenarios = apiClient.getMockScenarios();
-      els.mockScenarioSelect.innerHTML = "";
-      scenarios.forEach(function (sc) {
-        const option = document.createElement("option");
-        option.value = sc.id;
-        option.textContent = sc.label;
-        els.mockScenarioSelect.appendChild(option);
-      });
-
-      els.mockScenarioSelect.addEventListener("change", function () {
-        apiClient.setMockScenario(els.mockScenarioSelect.value);
-        appendLog("Mock scenario switched to: " + els.mockScenarioSelect.value, "info");
-      });
+      toggleElementClass(els.mockControlsCard, "hidden", false);
+      if (!els.mockScenarioSelect) return;
+      try {
+        const scenarios = apiClient.getMockScenarios();
+        els.mockScenarioSelect.innerHTML = "";
+        scenarios.forEach(function (sc) {
+          const option = document.createElement("option");
+          option.value = sc.id;
+          option.textContent = sc.label;
+          els.mockScenarioSelect.appendChild(option);
+        });
+        els.mockScenarioSelect.addEventListener("change", function () {
+          apiClient.setMockScenario(els.mockScenarioSelect.value);
+          appendLog("Mock scenario switched to: " + els.mockScenarioSelect.value, "info");
+        });
+      } catch (err) {
+        console.warn("Could not initialize Mock scenario controls:", err);
+      }
     }
 
     function populateDocumentTypes(keys, loadedFromSource) {
@@ -654,7 +704,11 @@
         if (runToken !== state.runToken) {
           return;
         }
-        appendLog("GET /documents/" + docId + " (polling status)...");
+        appendLog(
+          apiClient.isMockMode()
+            ? "Mock GET /documents/" + docId + " (polling simulated status)..."
+            : "Polling document status through API Gateway (GET /documents/" + docId + ")..."
+        );
         const resp = await apiClient.getDocument(docId);
         if (runToken !== state.runToken) {
           return;
@@ -663,7 +717,8 @@
         if (!resp.ok) {
           setStepState("poll", "error", "HTTP " + resp.status);
           appendLog(
-            "GET /documents/" + docId + " -> HTTP " + resp.status + " " + resp.data.error.code,
+            (apiClient.isMockMode() ? "Mock GET" : "API Gateway GET /documents/" + docId) +
+              " -> HTTP " + resp.status + " " + resp.data.error.code,
             "error"
           );
           showErrorResult(resp.status, resp.data.error, null);
@@ -672,7 +727,10 @@
         }
 
         const doc = resp.data;
-        appendLog("GET /documents/" + docId + " -> HTTP 200 (status: " + doc.status + ")");
+        appendLog(
+          (apiClient.isMockMode() ? "Mock GET /documents/" + docId : "API Gateway GET /documents/" + docId) +
+            " -> HTTP 200 (status: " + doc.status + ")"
+        );
         renderDocumentSummary(doc);
         setResultStatusBadge(doc.status);
 
@@ -713,12 +771,15 @@
       resetStepper();
       clearResultsDisplay();
       clearLog();
-      setProcessingState(true, "Creating document...");
+      setProcessingState(true, apiClient.isMockMode() ? "Creating mock document..." : "Creating document through API Gateway...");
 
       try {
         // Step 1: POST /documents
-        setStepState("create", "active", "Calling...");
-        appendLog("POST /documents (" + file.name + ", " + contentType + ", " + documentType + ")");
+        setStepState("create", "active", apiClient.isMockMode() ? "Mock call..." : "API request...");
+        appendLog(
+          (apiClient.isMockMode() ? "Mock API: simulating POST /documents" : "Creating document through API Gateway (POST /documents)") +
+            " (" + file.name + ", " + contentType + ", " + documentType + ")"
+        );
         const createResp = await apiClient.createDocument({
           filename: file.name,
           contentType: contentType,
@@ -732,7 +793,8 @@
         if (!createResp.ok) {
           setStepState("create", "error", "HTTP " + createResp.status);
           appendLog(
-            "POST /documents -> HTTP " + createResp.status + " " + createResp.data.error.code,
+            (apiClient.isMockMode() ? "Mock POST /documents" : "API Gateway POST /documents") +
+              " -> HTTP " + createResp.status + " " + createResp.data.error.code,
             "error"
           );
           showErrorResult(createResp.status, createResp.data.error, null);
@@ -743,14 +805,17 @@
         const uploadInfo = createResp.data;
         setStepState("create", "done", "201 Created");
         appendLog(
-          "POST /documents -> HTTP 201 (docId=" + uploadInfo.docId + ", expected mode=" + uploadInfo.mode + ")"
+          (apiClient.isMockMode() ? "Mock POST /documents -> simulated HTTP 201" : "Document created successfully through API Gateway (HTTP 201)") +
+            " (docId=" + uploadInfo.docId + ", expected mode=" + uploadInfo.mode + ")",
+          "success"
         );
 
         // Display returned upload metadata
         els.detailMethod.textContent = uploadInfo.uploadMethod;
         els.detailMaxBytes.textContent = formatBytes(uploadInfo.maxUploadBytes);
         els.detailHeaders.textContent = JSON.stringify(uploadInfo.uploadHeaders);
-        els.detailUploadUrl.textContent = uploadInfo.uploadUrl;
+        // A presigned URL contains temporary authorization data; never render it.
+        els.detailUploadUrl.textContent = apiClient.isMockMode() ? uploadInfo.uploadUrl : "Presigned URL (hidden for safety)";
         els.uploadDetailsBox.classList.remove("hidden");
 
         renderDocumentSummary({
@@ -780,16 +845,13 @@
           return;
         }
 
-        // Step 2: Simulated PUT upload
-        setProcessingState(true, "Simulating PUT upload...");
-        setStepState("upload", "active", "Uploading (Mock)...");
-        appendLog(
-          uploadInfo.uploadMethod +
-            " (SIMULATED) " +
-            uploadInfo.uploadUrl +
-            " with headers " +
-            JSON.stringify(uploadInfo.uploadHeaders)
-        );
+        // Step 2: Mock upload or direct browser PUT to the S3 presigned URL.
+        const isMockMode = apiClient.isMockMode();
+        setProcessingState(true, isMockMode ? "Simulating PUT upload..." : "Uploading file directly to S3...");
+        setStepState("upload", "active", isMockMode ? "Uploading (Mock)..." : "S3 PUT upload...");
+        appendLog(isMockMode
+          ? "Simulating PUT upload with signed Content-Type header (Mock S3)."
+          : "Uploading file directly to S3 using presigned " + uploadInfo.uploadMethod + " URL and exact signed headers.");
 
         const uploadResp = await apiClient.uploadFileToPresignedUrl(uploadInfo, file, contentType);
         if (runToken !== state.runToken) {
@@ -798,7 +860,7 @@
 
         if (!uploadResp.ok) {
           setStepState("upload", "error", "HTTP " + uploadResp.status);
-          appendLog("Simulated upload failed -> HTTP " + uploadResp.status, "error");
+          appendLog((isMockMode ? "Simulated upload failed" : "S3 upload failed") + " -> HTTP " + uploadResp.status, "error");
           showErrorResult(uploadResp.status, uploadResp.data.error, {
             docId: uploadInfo.docId,
             documentType: uploadInfo.documentType,
@@ -813,14 +875,20 @@
           setStepState("upload", "skipped", "Skipped (Mock)");
           appendLog("Simulated upload skipped intentionally for UPLOAD_NOT_FOUND test.");
         } else {
-          setStepState("upload", "done", "Simulated OK");
-          appendLog("Simulated PUT upload complete (" + formatBytes(file.size) + ").");
+          setStepState("upload", "done", isMockMode ? "Simulated OK" : "S3 upload complete");
+          appendLog(
+            (isMockMode ? "Simulated PUT upload complete" : "S3 upload completed successfully") +
+              " (HTTP " + uploadResp.status + ", " + formatBytes(file.size) + ").",
+            "success"
+          );
         }
 
         // Step 3: POST /documents/{docId}/analyze
-        setProcessingState(true, "Analyzing document...");
-        setStepState("analyze", "active", "Calling...");
-        appendLog("POST /documents/" + uploadInfo.docId + "/analyze");
+        setProcessingState(true, apiClient.isMockMode() ? "Simulating document analysis..." : "Starting document analysis through API Gateway...");
+        setStepState("analyze", "active", apiClient.isMockMode() ? "Mock call..." : "API request...");
+        appendLog(apiClient.isMockMode()
+          ? "Mock API: simulating POST /documents/" + uploadInfo.docId + "/analyze"
+          : "Starting document analysis through API Gateway (POST /documents/" + uploadInfo.docId + "/analyze)...");
         const analyzeResp = await apiClient.analyzeDocument(uploadInfo.docId);
 
         if (runToken !== state.runToken) {
@@ -830,7 +898,8 @@
         if (!analyzeResp.ok) {
           setStepState("analyze", "error", "HTTP " + analyzeResp.status);
           appendLog(
-            "POST /analyze -> HTTP " + analyzeResp.status + " " + analyzeResp.data.error.code,
+            (apiClient.isMockMode() ? "Mock POST /analyze" : "API Gateway POST /documents/" + uploadInfo.docId + "/analyze") +
+              " -> HTTP " + analyzeResp.status + " " + analyzeResp.data.error.code,
             "error"
           );
           showErrorResult(analyzeResp.status, analyzeResp.data.error, {
@@ -847,7 +916,9 @@
           // Sync completion
           setStepState("analyze", "done", "200 Sync");
           setStepState("poll", "skipped", "Not needed");
-          appendLog("POST /analyze -> HTTP 200 (sync DONE, rendering fields immediately).");
+          appendLog(apiClient.isMockMode()
+            ? "Mock analysis completed (HTTP 200, sync DONE)."
+            : "Document analysis completed successfully through API Gateway (HTTP 200, sync DONE).");
           renderFinalDocument(analyzeResp.data, 200);
           setProcessingState(false);
           return;
@@ -856,7 +927,9 @@
         if (analyzeResp.status === 202) {
           // Async processing -> poll GET /documents/{docId}
           setStepState("analyze", "done", "202 Async");
-          appendLog("POST /analyze -> HTTP 202 (async ANALYZING, polling every 2.5s).");
+          appendLog(apiClient.isMockMode()
+            ? "Mock analysis started (HTTP 202, async ANALYZING; polling every 2.5s)."
+            : "Analysis accepted (HTTP 202, ANALYZING); polling API Gateway every 2.5s.");
           renderDocumentSummary({
             docId: analyzeResp.data.docId,
             documentType: uploadInfo.documentType,
@@ -939,7 +1012,14 @@
     });
 
     // Boot
-    populateMockScenarios();
-    loadQueryConfig();
+    try {
+      populateMockScenarios();
+    } catch (err) {
+      console.warn("Could not initialize mode-specific presentation:", err);
+    } finally {
+      // Query setup is independent from labels and mock controls. Always start it,
+      // even if optional mode-specific UI initialization fails.
+      loadQueryConfig();
+    }
   });
 })(typeof window !== "undefined" ? window : globalThis);
