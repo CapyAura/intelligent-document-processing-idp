@@ -38,7 +38,7 @@ Tài liệu gốc của môn nằm trong `docs/reference/`.
 │   └── reference/              tài liệu môn học
 ├── samples/                    (tuần 1) 30 biểu mẫu mô phỏng tiếng Anh + ground-truth.csv
 ├── config/                     (tuần 1) query-config.json + check_query_config.py
-├── src/lambda/                 code Textract và API
+├── src/backend/                code Textract và API
 ├── src/web/                    giao diện tĩnh
 ├── infra/                      (tuần 3) CloudFormation hoặc SAM
 └── evidence/w<N>/sv1, sv2/     ảnh chụp theo tuần, tách theo người

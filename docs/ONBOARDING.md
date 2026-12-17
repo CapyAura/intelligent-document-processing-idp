@@ -35,7 +35,7 @@ Credential của lab hết hạn theo session. Mỗi lần mở lab phải lấy
 | `docs/ai-log/sv2.md` | SV2 |
 | `docs/reference/`, `docs/architecture/` | SV1 |
 | `infra/` | SV1 |
-| `src/lambda/` | SV1 |
+| `src/backend/` | SV1 |
 | `src/web/` | SV2 |
 | `samples/`, `config/` | SV1 |
 | `evidence/w<N>/sv1/` | SV1 |
