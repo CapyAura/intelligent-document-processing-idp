@@ -1,0 +1,17 @@
+# Worklog tuần 2 - SV1
+
+- Sinh viên: Huỳnh Thuyên Nam - 24110109
+- Tuần 2: 11/12/2026 - 18/12/2026
+- Phạm vi: backend Lambda `idp-api` (Textract, parser, DynamoDB, nhánh lỗi, smoke test)
+
+| Ngày | Việc đã làm | Giờ | Dịch vụ / tài nguyên | Bằng chứng | Lỗi gặp và cách sửa |
+|------|-------------|-----|----------------------|------------|---------------------|
+| 11/12/2026 | Chốt hợp đồng API v0.8 với SV2, cập nhật tài liệu kiến trúc, gọn lại AI log tuần 1 | 0.5 | Tài liệu, Git | commit `11f8fe4` | Không |
+| 17/12/2026 | Viết `handler.py` cho 3 route (`POST /documents`, `POST /documents/{docId}/analyze`, `GET /documents/{docId}`), `query_parser.py` đọc `QUERY`/`QUERY_RESULT` có nhánh không tìm thấy, gộp alias nhiều trang; viết unit test parser; thêm `build.py` đóng gói `handler.zip` | 3.0 | Lambda, S3, DynamoDB, Textract (code) | `src/backend/handler.py`, `src/backend/query_parser.py`, `src/backend/test_query_parser.py`, commit `4d24fe8` | Chưa xử lý float khi ghi DynamoDB, phát hiện lúc chạy thật và sửa sau (xem dòng dưới) |
+| 17/12/2026 | Tạo bảng `idp-documents` (PK `docId`, PAY_PER_REQUEST), tạo Lambda `idp-api` (Python 3.12, LabRole, timeout 29s, 256MB, biến môi trường `TABLE_NAME`, `DOCS_BUCKET`, `LOW_CONFIDENCE_THRESHOLD`, `MAX_UPLOAD_BYTES`), deploy `handler.zip` | 1.0 | Lambda, DynamoDB, S3, IAM LabRole, CloudWatch Logs | `aws lambda get-function-configuration`; log group `/aws/lambda/idp-api`; ảnh `evidence/w2/sv1/01-lambda-idp-api.png` | AWS CLI v1 không có `aws logs tail`: dùng `aws logs filter-log-events`. Truyền JSON cho `aws dynamodb update-item` trên PowerShell bị mất dấu nháy: chuyển sang `--cli-input-json file://` |
+| 17/12/2026 | Smoke test luồng chính trên Lambda thật: JPG sync (200 `DONE`, 9 trường), PDF async (202 → GET `DONE`), hợp đồng 2 trang 18 trường (202 → `DONE`, `pageCount` 2); kiểm tra raw JSON lưu lên `raw/` | 1.5 | Lambda, Textract, S3, DynamoDB | `evidence/w2/sv1/03-dynamodb-items.png`, `04a/b/c-dynamodb-item-multipage.png`, `05-s3-raw.png`; các dòng 17/12 trong `docs/ai-log/sv1.md` | Ghi `fields` báo `TypeError: Float types are not supported. Use Decimal types instead.`: thêm `_to_dynamo` chuyển float sang `Decimal` trước khi `update_item`, deploy lại thì `DONE` đủ trường (commit `40a2bbd`) |
+| 17/12/2026 | Kiểm thử nhánh lỗi trên Lambda thật: 415 `UNSUPPORTED_TYPE`, 400 `BAD_REQUEST`, 400 `UPLOAD_NOT_FOUND`, 404 `NOT_FOUND`, 409 `CONFLICT`, 413 `FILE_TOO_LARGE` (PDF 6MB); rerun từ `DONE` và từ `FAILED`; `FAILED` với `INTERRUPTED`, `TEXTRACT_FAILED`, `TEXTRACT_TIMEOUT` | 2.0 | Lambda, Textract, S3, DynamoDB | Các dòng 17/12 trong `docs/ai-log/sv1.md`; log CloudWatch `/aws/lambda/idp-api` | Job Textract 1 trang xong trước khi GET kịp chạy nên lần đầu không bắt được `TEXTRACT_TIMEOUT`: tạo PDF 30 trang rồi lùi `analyzeStartedAt` 1900s, GET trả `FAILED` `TEXTRACT_TIMEOUT` |
+| 17/12/2026 | Rà và chụp lại evidence tuần 2 (`evidence/w2/sv1/`: Lambda, CloudWatch Logs, DynamoDB, S3 raw); vẽ sơ đồ kiến trúc v1 bằng AWS Architecture Icons (`docs/architecture/architecture-v1.html`, `.png`) | 1.5 | Lambda, CloudWatch, DynamoDB, S3 | 7 ảnh trong `evidence/w2/sv1/`; `docs/architecture/architecture-v1.png`; commit `40a2bbd` | Ảnh `02-cloudwatch-logs.png` bản đầu chưa đủ Account ID, Region, giờ tuyệt đối: chụp lại toàn màn hình console |
+| 17/12/2026 | Ghi AI log tuần 2, thêm template báo cáo tuần, rà tiến độ tuần 2, ghi worklog tuần 2 | 1.0 | Git, tài liệu | `docs/templates/weekly-report.md`, `docs/ai-log/sv1.md`, file này; commit `b0eebcb` | Không |
+
+**Tổng: 10.5 giờ**
