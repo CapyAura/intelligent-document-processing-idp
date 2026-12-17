@@ -66,6 +66,8 @@ Credential của lab hết hạn theo từng session. Mỗi lần mở lab phả
 
 Timeline trên portal chỉ ghi ngày/tháng, không ghi năm. Khi điền form thì ghi rõ năm cho chắc.
 
+Hạn nộp mỗi mốc là **15:00** trong ngày ghi ở trên, không phải hết ngày.
+
 Mỗi tuần nộp worklog kèm bằng chứng. Nộp trễ hoặc thiếu tuần nào là mất điểm ở tiêu chí 9 (Process, Teamwork & AI Transparency, 5 điểm), và nếu worklog ghi ít hơn 8 giờ/tuần thì giảng viên có quyền trừ điểm riêng của người đó.
 
 ## 4. Form báo cáo tuần phải điền gì
@@ -81,6 +83,8 @@ Các trường trên portal:
 Điểm cần lưu ý: form đòi prompt gốc và phần bạn sửa. Nghĩa là phải ghi lại prompt ngay lúc dùng, không nhớ lại lúc viết báo cáo. Mỗi người mở sẵn file AI log của mình (mục 10) và dán prompt vào đó mỗi lần hỏi AI.
 
 Khai "Không" mà Git history hoặc báo cáo cho thấy có dùng AI thì rơi vào mức "AI declaration vague" của tiêu chí 9.
+
+Khung báo cáo tuần 1 đã nộp, dùng lại mỗi tuần: [docs/templates/weekly-report.md](templates/weekly-report.md).
 
 ## 5. Thang điểm 100 và chỗ dễ mất điểm
 

@@ -113,7 +113,10 @@ Thứ tự làm trong Lab: LabRole → VPC mặc định → bucket tài liệu 
 
 | Ngày | Công cụ / model | Prompt | Phần AI tạo ra | Đã sửa gì, kiểm tra thế nào | Commit |
 |---|---|---|---|---|---|
-| | | | | | |
+| 11/12/2026 | Claude Code (VS Code) | `Note thêm trong timeline là 15h là hết hạn` | Thêm 1 dòng vào mục Timeline `docs/PROJECT-NOTES.md`: hạn nộp mỗi mốc là 15:00, không phải hết ngày. | SV1 tự điền | |
+| 17/12/2026 | Claude Code (VS Code) | `Note lại form nộp báo cáo này để mỗi tuần dùng:` kèm nguyên văn báo cáo tuần 1 SV1 đã nộp | Tạo `docs/templates/weekly-report.md`: khung báo cáo tuần theo đúng 6 mục của bản tuần 1 (mục tiêu, việc đã hoàn thành, bằng chứng, giờ làm, khai báo AI, kế hoạch tuần sau) cộng khối AI hỗ trợ tách theo công cụ; thêm 1 dòng trỏ tới file này ở mục 4 `docs/PROJECT-NOTES.md`. | SV1 tự điền | |
+| 17/12/2026 | Claude Code (VS Code) | `pull về` | `git pull --ff-only` kéo 2 commit của SV2 (`930ba4f`, `1ac4f67`): thêm `src/web/` (mock frontend, API client), 27 ảnh evidence tuần 2, đổi tên 6 ảnh evidence tuần 1, xoá `SV2-DECISIONS.md` ở gốc, cập nhật `docs/ai-log/sv2.md`; không đụng file SV1 đang sửa nên không xung đột | SV1 tự điền | |
+| 17/12/2026 | Claude Code (VS Code) | `commit và push trước đi` | Commit `docs/PROJECT-NOTES.md`, `docs/ai-log/sv1.md`, `docs/templates/weekly-report.md` và push `main` lên `origin` | SV1 tự điền | |
 
 ## Tuần 3 (18/12 - 25/12)
 
