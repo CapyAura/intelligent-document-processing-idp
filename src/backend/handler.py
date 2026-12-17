@@ -11,6 +11,7 @@ import time
 import traceback
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 
 import boto3
@@ -114,6 +115,17 @@ def _num(value):
     except (TypeError, ValueError):
         return value
     return float(value)
+
+
+def _to_dynamo(value):
+    """DynamoDB resource khong nhan float; confidence cua Textract la float."""
+    if isinstance(value, float):
+        return Decimal(str(value))
+    if isinstance(value, dict):
+        return {k: _to_dynamo(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_to_dynamo(v) for v in value]
+    return value
 
 
 def _body(event):
@@ -362,7 +374,7 @@ def _analyze_document(doc_id):
             ExpressionAttributeNames={"#s": "status", "#f": "fields"},
             ExpressionAttributeValues={
                 ":done": "DONE",
-                ":fields": fields,
+                ":fields": _to_dynamo(fields),
                 ":pc": page_count,
                 ":u": _now_iso(),
             },
@@ -454,7 +466,7 @@ def _poll_job(table, doc_id, item, job_id, started, now):
             ExpressionAttributeNames={"#s": "status", "#f": "fields"},
             ExpressionAttributeValues={
                 ":done": "DONE",
-                ":fields": fields,
+                ":fields": _to_dynamo(fields),
                 ":pc": page_count,
                 ":u": _now_iso(),
                 ":analyzing": "ANALYZING",

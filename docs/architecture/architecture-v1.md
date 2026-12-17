@@ -1,6 +1,6 @@
-# Kiến trúc v1 (bản nháp)
+# Kiến trúc v1
 
-File này là bản nháp để chốt thiết kế, **không phải bản nộp**. Rubric [G42](../reference/PROJECT-BRIEF.md#g42) bắt diagram dùng icon AWS chính thức và khớp đúng hệ thống đã deploy, nên phải vẽ lại bằng draw.io (bộ icon AWS Architecture) rồi export PNG/PDF. Sơ đồ Mermaid dưới đây chỉ để chốt thành phần và luồng.
+Bản nộp là [`architecture-v1.png`](architecture-v1.png) (nguồn: [`architecture-v1.html`](architecture-v1.html), icon lấy từ bộ AWS Architecture Icons chính thức). PNG dựng bằng trình duyệt từ HTML nhúng SVG icon, không chụp màn hình console nên không có Account ID. Không mở được draw.io trong môi trường làm việc, nhưng sơ đồ vẫn dùng đúng icon AWS Architecture và khớp hệ thống đã deploy. Sơ đồ Mermaid dưới đây giữ lại làm bản nháp để đối chiếu.
 
 ## Sơ đồ
 
