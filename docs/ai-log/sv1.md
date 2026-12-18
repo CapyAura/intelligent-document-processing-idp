@@ -152,7 +152,9 @@ Thứ tự làm trong Lab: LabRole → VPC mặc định → bucket tài liệu 
 
 | Ngày | Công cụ / model | Prompt | Phần AI tạo ra | Đã sửa gì, kiểm tra thế nào | Commit |
 |---|---|---|---|---|---|
-| | | | | | |
+| 18/12/2026 | Claude Code (VS Code) | `pull về` | Chạy `git pull --ff-only`, fast-forward `main` từ `7d6eb0d` lên `db8fa4e` (commit mới nhất của SV2, không có xung đột) | SV1 tự điền | |
+| 18/12/2026 | Claude Code (VS Code) | `Kiểm tra tiến độ tuần 2 hiện tại của team` | Đối chiếu bảng tuần 2 trong `docs/TASKS.md` với repo: cả 5 task SV1 xong (handler, parser + test, ghi DynamoDB, đủ nhánh lỗi, smoke test 3 tài liệu), worklog tuần 2 có 10.5 giờ, 7 ảnh evidence; SV2 xong 4 task kỹ thuật (API Gateway 3 route, nối Lambda + CORS, UI live mode, phân biệt confidence thấp) với 30 ảnh evidence, chạy lại 2 test `src/web/test-api-client.js` và `test-ui-mode.js` đều pass; thiếu worklog tuần 2 của SV2, AI log SV2 chưa điền cột, báo cáo tuần 2 của cả hai chưa có trong repo | SV1 tự điền | |
+| 18/12/2026 | Claude Code (VS Code) | `dọn file tạm và commit đi` | Xoá 16 file JSON test tạm ở thư mục gốc repo (`del.json`, `event-*.json`, `raw-mp.json`, `reset.json`, `response.json`, `update.json`); commit `docs/ai-log/sv1.md` gồm các dòng prompt ngày 18/12 | SV1 tự điền | |
 
 ## Tuần 4 (25/12 - 01/01)
 
