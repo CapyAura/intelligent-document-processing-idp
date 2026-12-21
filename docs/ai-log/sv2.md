@@ -47,6 +47,9 @@ Kiểm thử quy trình xử lý tài liệu thực tế đi qua API Gateway, S3
 |---|---|---|---|---|---|
 | | | | | | |
 
+ChatGPT GPT 6
+Hướng dẫn kiểm tra và xác minh CloudWatch Logs, thiết lập Dashboard giám sát Lambda (Invocations, Errors, Duration), tạo CloudWatch Alarms cho Errors và Duration, thực hiện Security Review các dịch vụ AWS hiện có, đồng thời kiểm thử và thu thập evidence đầy đủ
+
 ## Tuần 4 (25/12 - 01/01)
 
 | Ngày | Công cụ / model | Prompt | Phần AI tạo ra | Đã sửa gì, kiểm tra thế nào | Commit |
