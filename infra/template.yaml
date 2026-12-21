@@ -6,6 +6,14 @@ Parameters:
     Type: String
     Default: ""
     Description: Hau to ten tai nguyen, dung khi deploy thu de khong trung tai nguyen dang co. De trong khi deploy that.
+  ProjectTag:
+    Type: String
+    Default: idp-textract
+    Description: Gia tri tag Project.
+  OwnerTag:
+    Type: String
+    Default: nam
+    Description: Gia tri tag Owner (ten hoac MSSV nguoi deploy).
 
 Resources:
   DocsBucket:
@@ -33,6 +41,11 @@ Resources:
             AllowedHeaders:
               - content-type
             MaxAge: 600
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
 
   WebBucket:
     Type: AWS::S3::Bucket
@@ -50,6 +63,11 @@ Resources:
         ServerSideEncryptionConfiguration:
           - ServerSideEncryptionByDefault:
               SSEAlgorithm: AES256
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
 
   WebBucketPolicy:
     Type: AWS::S3::BucketPolicy
@@ -77,12 +95,22 @@ Resources:
       BillingMode: PAY_PER_REQUEST
       SSESpecification:
         SSEEnabled: true
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
 
   ApiLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub /aws/lambda/idp-api${NameSuffix}
       RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
 
   ApiFunction:
     Type: AWS::Lambda::Function
@@ -101,6 +129,11 @@ Resources:
           ALLOWED_ORIGIN: !Sub http://${WebBucket}.s3-website-${AWS::Region}.amazonaws.com
           MAX_UPLOAD_BYTES: "5242880"
           LOW_CONFIDENCE_THRESHOLD: "80"
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
 
   RestApi:
     Type: AWS::ApiGateway::RestApi
@@ -110,6 +143,11 @@ Resources:
         Types:
           - REGIONAL
       Description: IDP Textract API
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
 
   DocumentsResource:
     Type: AWS::ApiGateway::Resource
@@ -259,6 +297,11 @@ Resources:
       RestApiId: !Ref RestApi
       DeploymentId: !Ref ApiDeployment
       StageName: prod
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
 
   ApiInvokePermission:
     Type: AWS::Lambda::Permission
