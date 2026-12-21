@@ -1,0 +1,49 @@
+Claude Code  deepseek-v4.1-flash
+
+PROMPT
+1. Note lại form nộp báo cáo này để mỗi tuần dùng: (kèm nguyên văn báo cáo tuần 1 SV1 đã nộp)
+2. Kiểm tra tiến độ tuần 2 của team
+3. ok thế dựng handler Lambda đi, plan trước là bạn sẽ làm gì để tôi xem qua
+4. ok, làm theo plan. 3 điểm tôi chốt: 1. Loại contentType không hỗ trợ: trả 415 ngay ở POST /documents. luôn; 2.Alias lặp trên nhiều trang: chọn câu trả lời có confidence cao nhất; nếu bằng nhau thì lấy trang đầu.; 3.Tách lỗi do API Gateway tạo ra khỏi lỗi Lambda, không gọi chung tất cả là lỗi concurrency 429.
+5. ok hướng dẫn tôi đi
+6. đã xong evidence, kiểm nốt nhánh lỗi và làm tồn tuần 1 rồi commit
+7. đọc memory và ghi worklog tuần 2, dọn nốt doc test và push lên main
+8. task hiện tại tuần 2 đã done hết hết chauw
+9. SV2 hỏi cái này cần mình xác nhận
+10. Các lượt còn lại SV1 dán output kiểm thử trên AWS Lab cho AI chẩn đoán; đủ 34 lượt nguyên văn tại: https://github.com/CapyAura/intelligent-document-processing-idp/blob/main/docs/ai-log/sv1.md
+
+NỘI DUNG AI TẠO RA
+Mã src/backend/handler.py, src/backend/query_parser.py, src/backend/test_query_parser.py, src/backend/build.py; bản sửa _to_dynamo và header CORS trong _json(); lệnh AWS CLI/PowerShell để deploy và kiểm thử; nội dung docs/architecture/api-contract.md v0.8 đến v0.10, docs/architecture/architecture-v1.html/.png, docs/templates/weekly-report.md, docs/worklog/sv1-tuan-2.md và các dòng AI log.
+
+PHẦN BẠN ĐÃ SỬA / HOÀN THIỆN
+SV1 tự chạy toàn bộ lệnh trên AWS Lab thật, tự kiểm chứng bằng python src/backend/test_query_parser.py (5 test pass), invoke Lambda thật cho từng luồng và từng nhánh lỗi, xem log CloudWatch /aws/lambda/idp-api, kiểm tra item trong DynamoDB và file trong raw/, tự chụp lại ảnh thiếu Account ID/Region, tự đọc lại contract và tự điền cột "Đã sửa gì" trong docs/ai-log/sv1.md.
+
+Antigravity  Gemini 4 Hydrogen
+
+PROMPT
+1. Xây dựng giao diện Frontend và Mock API theo API contract v0.8, hỗ trợ upload tài liệu, xử lý đồng bộ/bất đồng bộ, polling, hiển thị kết quả và confidence.
+2. Rà soát mã nguồn Frontend để đảm bảo đáp ứng API contract và yêu cầu SV2.
+3. Triển khai Real API Transport trong [api-client.js] và thêm test tại [test-api-client.js].
+4. Hướng dẫn kiểm thử quy trình xử lý tài liệu PNG/JPEG và PDF đồng bộ/bất đồng bộ, xác minh các tình huống lỗi HTTP, kiểm tra giao diện Responsive và Browser Console, đồng thời rà soát cú pháp JavaScript và thông tin nhạy cảm trước khi commit.
+
+NỘI DUNG AI TẠO RA
+src/web/ gồm Mock API, giao diện, Real API Transport trong api-client.js và các test.
+
+PHẦN BẠN ĐÃ SỬA / HOÀN THIỆN
+SV2 tự chạy node --check, git diff --check, test-api-client.js, test-ui-mode.js, kiểm tra Mock/Live Mode trên trình duyệt và chụp evidence.
+
+ChatGPT  GPT 6
+
+PROMPT
+1. Hướng dẫn tạo REST API Gateway trên AWS Console, tạo ba resource bắt buộc, cấu hình các method POST/GET và OPTIONS, thiết lập CORS và triển khai stage prod.
+2. Cấu hình và kiểm tra các route bắt buộc của API Gateway, tích hợp Lambda Proxy, các phương thức OPTIONS MOCK, quyền gọi hàm (invocation permissions) và việc triển khai trên môi trường production (production stage).
+3. Triển khai gói backend đã cập nhật lên tài khoản AWS của SV2, cấu hình các biến môi trường (environment variables) cần thiết, đồng thời kiểm tra việc thực thi Lambda và các phản hồi CORS.
+4. Kết nối API Client ở frontend với API Gateway đã triển khai; triển khai các luồng tạo tài liệu, tải lên S3 bằng presigned URL, phân tích tài liệu và kiểm tra trạng thái kết quả (result polling) trong khi vẫn duy trì chế độ Mock Mode.
+5. Kiểm thử quy trình xử lý tài liệu thực tế đi qua API Gateway, S3, Lambda, Textract và DynamoDB; xác minh các phản hồi HTTP và kết quả dữ liệu trích xuất được.
+6. Đủ prompt nguyên văn tại: https://github.com/CapyAura/intelligent-document-processing-idp/blob/main/docs/ai-log/sv2.md
+
+NỘI DUNG AI TẠO RA
+Hướng dẫn cấu hình API Gateway, Lambda, CORS, lệnh AWS CLI và kiểm thử HTTP; không sửa trực tiếp mã backend.
+
+PHẦN BẠN ĐÃ SỬA / HOÀN THIỆN
+SV2 tự chạy trên AWS Console/CLI account riêng, tự xác minh invoke permission, CORS preflight, luồng JPEG/PDF live và chụp evidence.

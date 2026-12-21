@@ -62,23 +62,12 @@ Tổng mỗi tuần phải từ 8 giờ trở lên.
 
 ## AI hỗ trợ
 
-Mỗi công cụ một mục, tên mục là `<Tên công cụ> / <model>`. Prompt chép nguyên văn từ bảng AI log của tuần, không tóm tắt lại.
+Mỗi công cụ một mục, theo đúng 5 trường của form portal (xem `docs/PROJECT-NOTES.md` mục 4). Prompt chép nguyên văn từ bảng AI log của tuần, không tóm tắt lại.
 
-### Codex / `<model>`
+### `<Tên công cụ> - <SV1/SV2>`
 
-Prompt:
-- `<prompt nguyên văn>`
-
-AI tạo ra: `<file, đoạn nào>`
-
-SV đã sửa: `<sửa gì, kiểm chứng bằng gì>`
-
-### ClaudeCode / `<model>`
-
-Prompt:
-- `<prompt nguyên văn>`
-- ...
-
-AI tạo ra: `<file, đoạn nào>`
-
-SV đã sửa: `<sửa gì, kiểm chứng bằng gì>`
+- Công cụ AI: `<...>`
+- Phiên bản / model: `<...>`
+- Prompt đã dùng: `<prompt nguyên văn, hoặc các prompt chính nếu tuần có nhiều lượt, ghi rõ đủ trong docs/ai-log/sv*.md>`
+- Nội dung AI tạo ra: `<file, đoạn nào>`
+- Phần bạn đã sửa / hoàn thiện: `<sửa gì, kiểm chứng bằng gì>`
