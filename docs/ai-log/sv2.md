@@ -48,7 +48,11 @@ Kiểm thử quy trình xử lý tài liệu thực tế đi qua API Gateway, S3
 | | | | | | |
 
 ChatGPT GPT 6
-Hướng dẫn kiểm tra và xác minh CloudWatch Logs, thiết lập Dashboard giám sát Lambda (Invocations, Errors, Duration), tạo CloudWatch Alarms cho Errors và Duration, thực hiện Security Review các dịch vụ AWS hiện có, đồng thời kiểm thử và thu thập evidence đầy đủ
+Hướng dẫn kiểm tra và xác minh CloudWatch Logs, thiết lập Dashboard giám sát Lambda (Invocations, Errors, Duration), tạo CloudWatch Alarms cho Errors và Duration, thực hiện Security Review các dịch vụ AWS hiện có, đồng thời kiểm thử và thu thập evidence đầy đủ.
+Kiểm tra CloudWatch Logs và xác định các sự kiện ghi nhận trong vòng đời xử lý tài liệu.
+Hướng dẫn lọc log theo docId để truy vết quá trình xử lý của một tài liệu.
+Đánh giá ảnh evidence CloudWatch Logs, xác minh các bước tạo tài liệu, phân tích Textract, polling và hoàn thành xử lý.
+Đối chiếu evidence hiện có với yêu cầu structured logging và xác định task đã đủ minh chứng hay chưa.
 
 ## Tuần 4 (25/12 - 01/01)
 
