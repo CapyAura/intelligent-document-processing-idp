@@ -9,15 +9,22 @@ REGION="${2:-us-east-1}"
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 ARTIFACT_BUCKET="${3:-idp-artifacts-$ACCOUNT}"
 
-bucket_output() {
+stack_output() {
   aws cloudformation describe-stacks --stack-name "$STACK" --region "$REGION" \
     --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text 2>/dev/null || true
 }
 
-DOCS_BUCKET=$(bucket_output DocsBucketName)
-WEB_BUCKET=$(bucket_output WebBucketName)
-if [ -z "$DOCS_BUCKET" ] || [ "$DOCS_BUCKET" = "None" ]; then DOCS_BUCKET="idp-docs-$ACCOUNT"; fi
-if [ -z "$WEB_BUCKET" ] || [ "$WEB_BUCKET" = "None" ]; then WEB_BUCKET="idp-web-$ACCOUNT"; fi
+DOCS_BUCKET=$(stack_output DocsBucketName)
+WEB_BUCKET=$(stack_output WebBucketName)
+TABLE=$(stack_output TableName)
+FUNC=$(stack_output FunctionName)
+# Stack khong con (chay lai script) thi suy suffix tu ten stack idp-test -> -test.
+SUFFIX=""
+if [ "${STACK#idp}" != "$STACK" ]; then SUFFIX="${STACK#idp}"; fi
+if [ -z "$DOCS_BUCKET" ] || [ "$DOCS_BUCKET" = "None" ]; then DOCS_BUCKET="idp-docs-$ACCOUNT$SUFFIX"; fi
+if [ -z "$WEB_BUCKET" ] || [ "$WEB_BUCKET" = "None" ]; then WEB_BUCKET="idp-web-$ACCOUNT$SUFFIX"; fi
+if [ -z "$TABLE" ] || [ "$TABLE" = "None" ]; then TABLE="idp-documents$SUFFIX"; fi
+if [ -z "$FUNC" ] || [ "$FUNC" = "None" ]; then FUNC="idp-api$SUFFIX"; fi
 
 empty_bucket() {
   local bucket="$1" kind objs
@@ -67,11 +74,12 @@ for b in "$DOCS_BUCKET" "$WEB_BUCKET" "$ARTIFACT_BUCKET"; do
     echo "bucket $b: da xoa"
   fi
 done
+# Tên RestApi trùng tên function (idp-api + NameSuffix), nên dùng $FUNC cho cả prefix log.
 for check in \
-  "dynamodb describe-table --table-name idp-documents" \
-  "lambda get-function --function-name idp-api" \
-  "logs describe-log-groups --log-group-name-prefix /aws/lambda/idp-api" \
-  "apigateway get-rest-apis --query items[?name=='idp-api']"; do
+  "dynamodb describe-table --table-name $TABLE" \
+  "lambda get-function --function-name $FUNC" \
+  "logs describe-log-groups --log-group-name-prefix /aws/lambda/$FUNC" \
+  "apigateway get-rest-apis --query items[?name=='$FUNC']"; do
   # shellcheck disable=SC2086
   out=$(aws $check --region "$REGION" --output text 2>/dev/null || true)
   if [ -z "$out" ] || echo "$out" | grep -qi "None"; then
