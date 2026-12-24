@@ -117,7 +117,9 @@ Mở `$WEB` bằng trình duyệt để chạy luồng đầy đủ. Sửa route
 bash infra/cleanup.sh idp us-east-1
 ```
 
-Script làm rỗng `idp-docs-<account-id>` (kể cả version cũ và delete marker), làm rỗng `idp-web-<account-id>`, chạy `aws cloudformation delete-stack --wait`, rồi xoá bucket `idp-artifacts-<account-id>`. Bucket artifact đặt tên khác thì truyền tham số thứ ba. Deploy kèm `NameSuffix` thì tên bucket lấy theo Outputs của stack nên vẫn xoá đúng; riêng phần kiểm tra DynamoDB/Lambda/API trong script dùng tên mặc định, đổi tay nếu có suffix.
+Script làm rỗng `idp-docs-<account-id>` (kể cả version cũ và delete marker), làm rỗng `idp-web-<account-id>`, chạy `aws cloudformation delete-stack --wait`, rồi xoá bucket `idp-artifacts-<account-id>`. Bucket artifact đặt tên khác thì truyền tham số thứ ba. Tên bucket, bảng, function và log group lấy theo Outputs của stack nên deploy kèm `NameSuffix` vẫn xoá và kiểm đúng (ví dụ `bash infra/cleanup.sh idp-test us-east-1`).
+
+Script chỉ dọn tài nguyên do stack tạo; tài nguyên dựng tay từ tuần 2 (tên mặc định, không có `-test`) còn nguyên. Muốn dọn chúng khi credential còn hạn: trước hết tải 2 file raw `s3://idp-docs-<account-id>/raw/` về repo, rồi xoá tay bucket docs/web, bảng `idp-documents`, function `idp-api` bằng console hoặc `aws`.
 
 Script in bảng kiểm tra cuối: stack, 3 bucket, bảng DynamoDB, Lambda, log group, REST API. Tất cả phải là "da xoa" hoặc "khong con". Kiểm thêm bằng tay nếu cần:
 
