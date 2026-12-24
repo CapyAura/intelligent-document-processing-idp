@@ -70,9 +70,14 @@ Tuần 3 nhóm dựng lại hệ thống bằng IaC, gắn tag tài nguyên, có
 | Điền mục Deploy/Cleanup vào README (21/12) | 2.0 |
 | Ghi chú rà soát bảo mật (21/12) | 1.0 |
 | Ghi AI log, worklog tuần 3, pull rebase với commit của SV2 (21/12) | 0.5 |
-| **Tổng** | **9.5** |
+| Tải 2 file raw Textract tuần 2 từ S3 về repo (24/12) | 0.5 |
+| Deploy stack `idp-test` với `NameSuffix=-test`, kiểm tra Outputs (24/12) | 1.0 |
+| Chạy thử API trên stack `idp-test` (24/12) | 0.5 |
+| Chạy cleanup `idp-test`, kiểm tra tài nguyên tuần 2 còn nguyên (24/12) | 0.5 |
+| Chụp và đối chiếu 6 ảnh evidence tuần 3 (24/12) | 0.5 |
+| **Tổng** | **12.5** |
 
-Bảng giờ SV1 lấy theo `docs/worklog/sv1-tuan-3.md` hiện tại. Buổi 24/12 (deploy `idp-test`, chạy thử API, cleanup, tải raw, chụp evidence) chưa được cộng vào worklog, cần cập nhật ngày và giờ thực tế trước khi nộp.
+Bảng giờ SV1 lấy theo `docs/worklog/sv1-tuan-3.md`.
 
 SV2, lấy theo `docs/worklog/sv2-tuan-3.md`:
 
@@ -93,6 +98,6 @@ SV2 khai ChatGPT (GPT 6) trong `docs/ai-log/sv2.md` cho các việc CloudWatch L
 
 ### 6. Kế hoạch tuần 4 (25/12 - 01/01)
 
-Trước hạn tuần 3 (15:00 ngày 25/12): SV2 đã bổ sung `docs/worklog/sv2-tuan-3.md` và evidence rà soát bảo mật (commit `b80c181`), còn thiếu điền bảng tuần 3 trong `docs/ai-log/sv2.md`; SV1 cập nhật worklog ngày 24/12, điền cột "Đã sửa gì" trong AI log và commit báo cáo.
+Trước hạn tuần 3 (15:00 ngày 25/12): SV2 đã bổ sung `docs/worklog/sv2-tuan-3.md` và evidence rà soát bảo mật (commit `b80c181`), còn thiếu điền bảng tuần 3 trong `docs/ai-log/sv2.md`; SV1 đã cập nhật worklog ngày 24/12, còn điền cột "Đã sửa gì" trong AI log và commit báo cáo.
 
 Tuần 4 SV1 (10 giờ): rà ground truth ≥30 mẫu, chốt research question và protocol trước khi đo (2h); đo Queries theo ground truth: coverage/độ đúng/confidence, latency và tải thử nhỏ (1.5h); chạy AnalyzeDocument FORMS trên cùng dữ liệu để so sánh (1.5h); hoàn thiện báo cáo kết quả, phương pháp, biểu đồ và phần triển khai/kiểm thử (4h); viết lỗi gặp và bài học dựa trên worklog thật (1h). SV2 (10 giờ): Cost Explorer tổng hợp theo service/tag và khoảng thời gian (1.5h); tính chi phí mỗi tài liệu và nêu phương án tối ưu (1.5h); viết phần bảo mật và chi phí của báo cáo (2.5h); dọn dẹp tài nguyên sau phiên/cuối dự án và lưu bằng chứng (1.5h); viết kịch bản và quay demo hệ thống live ≤10 phút, cả hai tham gia (3h).

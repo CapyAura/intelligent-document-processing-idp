@@ -4,7 +4,7 @@
 - Tuần 3: 18/12/2026 - 25/12/2026
 - Phạm vi: IaC CloudFormation, tag, cleanup, README deploy, rà soát bảo mật
 
-Giờ ghi theo ước lượng kế hoạch trong `docs/TASKS.md`; phần deploy thật, kiểm tra trên AWS và chụp evidence làm tiếp khi credential Learner Lab còn hạn.
+Giờ các dòng 21/12 ghi theo ước lượng kế hoạch trong `docs/TASKS.md`; dòng 24/12 ghi cho buổi deploy thật, kiểm tra trên AWS, tải raw và chụp evidence.
 
 | Ngày | Việc đã làm | Giờ | Dịch vụ / tài nguyên | Bằng chứng | Lỗi gặp và cách sửa |
 |------|-------------|-----|----------------------|------------|---------------------|
@@ -15,4 +15,10 @@ Giờ ghi theo ước lượng kế hoạch trong `docs/TASKS.md`; phần deploy
 | 21/12/2026 | Ghi chú rà soát bảo mật: LabRole và giới hạn least privilege, bucket docs private/BPA/SSE-S3, bucket web chỉ `GetObject`, DynamoDB SSE, HTTPS qua API Gateway, không hard-code credential, không có secret ứng dụng nên không dùng Secrets Manager/Parameter Store | 1.0 | IAM LabRole, S3, DynamoDB, API Gateway | `docs/security-tuan-3.md`, commit `c2457d2` | Không |
 | 21/12/2026 | Ghi AI log, worklog tuần 3; pull rebase với commit dashboard/alarm tuần 3 của SV2 | 0.5 | Git, tài liệu | `docs/ai-log/sv1.md`, file này | Pull rebase báo unstaged changes: commit tài liệu tuần 2 còn treo trước rồi rebase |
 
-**Tổng: 9.5 giờ**
+| 24/12/2026 | Tải 2 file raw Textract tuần 2 từ `s3://idp-docs-382009256711/raw/` về repo: `7ec1508f-bb5e-47c5-a7c6-812c5cd76279.json` và `85fb2b4f-b198-4ea2-883f-93debcfaae40.json` | 0.5 | S3 | `evidence/w2/sv1/raw/`, commit `e842c23` | Credential Learner Lab hết hạn (`ExpiredToken`), lấy lại token trước khi tải |
+| 24/12/2026 | Deploy stack `idp-test` bằng `aws cloudformation package` + `deploy` với `NameSuffix=-test` để giữ nguyên tài nguyên tuần 2; tạo bucket artifact; kiểm tra stack `CREATE_COMPLETE` lúc 2026-12-24T09:23:17Z và đủ Outputs | 1.0 | CloudFormation, S3, DynamoDB, Lambda, API Gateway, CloudWatch Logs | `evidence/w3/sv1/01-stack-create-complete.png`, `02-tags-all-resources.png`; commit `7228f05` | Bucket docs của stack `-test` có tên suffix riêng; tag lọc theo `Project=idp-textract` trả cả tài nguyên tuần 2 và `-test` |
+| 24/12/2026 | Chạy thử API trên stack `idp-test`: `POST /documents` trả 201 kèm `uploadUrl`, `PUT` upload trả 200, `POST /documents/{docId}/analyze` trả 200 `status` `DONE` kèm fields | 0.5 | API Gateway, S3, Lambda, Textract, DynamoDB | `evidence/w3/sv1/03-api-create-201.png`, `04-api-analyze-done.png`; commit `7228f05` | Không |
+| 24/12/2026 | Chạy `bash infra/cleanup.sh idp-test us-east-1` dọn tài nguyên `-test`; kiểm tra lại tài nguyên tuần 2 còn nguyên: bảng `idp-documents` `ACTIVE` 4 item, Lambda `idp-api` `Active`, 2 bucket và 2 file raw còn | 0.5 | CloudFormation, S3, DynamoDB, Lambda, CloudWatch Logs, API Gateway | `evidence/w3/sv1/05-cleanup-verification.png`, `06-week2-resources-intact.png`; commit `7228f05` | Lúc kiểm tra sau cleanup còn dòng `ValidationError` của stack đã xoá, không ảnh hưởng kết quả |
+| 24/12/2026 | Chụp lại 6 ảnh evidence tuần 3, đối chiếu chuẩn evidence (Account ID, Region, thời gian); sửa tên ảnh cho khớp nội dung | 0.5 | Tài liệu, evidence | `evidence/w3/sv1/`; commit `7228f05` | `who` không in gì nên ảnh thiếu dòng Time/Account/Region; một số ảnh phải chụp lại cho đủ Account ID và Region |
+
+**Tổng: 12.5 giờ**
