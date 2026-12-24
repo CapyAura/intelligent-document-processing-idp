@@ -53,6 +53,10 @@ Kiểm tra CloudWatch Logs và xác định các sự kiện ghi nhận trong v�
 Hướng dẫn lọc log theo docId để truy vết quá trình xử lý của một tài liệu.
 Đánh giá ảnh evidence CloudWatch Logs, xác minh các bước tạo tài liệu, phân tích Textract, polling và hoàn thành xử lý.
 Đối chiếu evidence hiện có với yêu cầu structured logging và xác định task đã đủ minh chứng hay chưa.
+Đánh giá ảnh IAM Role và các policy được gắn, xác định mức độ minh chứng cho Least Privilege.
+Kiểm tra evidence S3 về Block Public Access, Versioning và Encryption at Rest.
+Hướng dẫn chụp minh chứng S3 CORS và kiểm tra cấu hình truy cập.
+Hướng dẫn thu thập evidence Encryption in Transit cho API Gateway và S3 thông qua HTTPS.
 
 ## Tuần 4 (25/12 - 01/01)
 
