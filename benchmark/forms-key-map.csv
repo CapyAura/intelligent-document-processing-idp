@@ -1,0 +1,51 @@
+label_raw,key_normalized,field
+Company name:,company name,company_name
+Tax ID:,tax id,tax_id
+Address:,address,address
+Authorized representative:,authorized representative,authorized_representative
+Total contract value:,total contract value,total_contract_value
+Contract term:,contract term,contract_term
+Payment date:,payment date,payment_date
+Full name:,full name,full_name
+Date of birth:,date of birth,date_of_birth
+ID number:,id number,id_number
+Department:,department,department
+Position:,position,position
+Phone number:,phone number,phone_number
+Application date:,application date,application_date
+Contract number:,contract number,contract_number
+Signing date:,signing date,signing_date
+Business name:,business name,business_name
+Monthly rent:,monthly rent,monthly_rent
+Deposit:,deposit,deposit
+Rent payment date:,rent payment date,rent_payment_date
+Start date:,start date,start_date
+End date:,end date,end_date
+Permanent address:,permanent address,permanent_address
+Phone:,phone,phone
+Job title:,job title,job_title
+Workplace:,workplace,workplace
+Contract type:,contract type,contract_type
+Monthly salary:,monthly salary,monthly_salary
+Salary payment date:,salary payment date,salary_payment_date
+Probation period:,probation period,probation_period
+Total goods value:,total goods value,total_goods_value
+Delivery date:,delivery date,delivery_date
+Delivery address:,delivery address,delivery_address
+Payment method:,payment method,payment_method
+Leave start date:,leave start date,leave_start_date
+Number of leave days:,number of leave days,number_of_leave_days
+Reason:,reason,reason
+Student ID:,student id,student_id
+Class:,class,class
+Faculty:,faculty,faculty
+Academic year:,academic year,academic_year
+Issue date:,issue date,issue_date
+Voucher number:,voucher number,voucher_number
+Date prepared:,date prepared,date_prepared
+Account number:,account number,account_number
+Description:,description,description
+Amount:,amount,amount
+Current department:,current department,current_department
+Current position:,current position,current_position
+Requested department:,requested department,requested_department
