@@ -6,60 +6,48 @@ File này của riêng bạn, không ai sửa vào. Copy nguyên bảng vào for
 - Cột "Phần AI tạo ra" ghi ngắn: file nào, hàm nào, đoạn nào.
 - Cột "Đã sửa gì" phải nói được đã kiểm tra bằng gì: chạy test, so output, xem trong console.
 - Tuần nào không dùng AI thì ghi "Không dùng AI" để khỏi bỏ trống.
+- Chỉ ghi công cụ/model, ngày và commit khi có căn cứ; nếu bản ghi cũ không lưu chi tiết thì ghi rõ chưa lưu, không tự suy đoán.
 
 ## Tuần 1 (04/12 - 11/12)
 
 | Ngày | Công cụ / model | Prompt | Phần AI tạo ra | Đã sửa gì, kiểm tra thế nào | Commit |
-|---|---|---|---|---|---|
-| | | | | | |
-
-Cách tải và cài đặt AWS CLI phiên bản 2 trên Windows.
-Code để thêm một test item vào bảng DynamoDB idp-documents để kiểm tra bảng đã hoạt động.
-Code kiểm thử để ghi một item có mã TEST-LAMBDA-001 vào DynamoDB table idp-documents.
-Cách sử dụng Amazon Textract Bulk Document Uploader để kiểm thử AnalyzeDocument với Queries trên 2–3 biểu mẫu mô phỏng.
-
+| 04–11/12/2026 (ngày cụ thể chưa lưu) | ChatGPT (model chưa ghi trong log gốc) | Cách tải và cài đặt AWS CLI phiên bản 2 trên Windows. | Hướng dẫn cài đặt AWS CLI v2 và các lệnh kiểm tra môi trường Windows. | Đã dùng hướng dẫn để chuẩn bị AWS CLI; lịch sử hiện có không lưu output `aws --version`/`aws sts get-caller-identity`, nên không xác nhận chi tiết hơn. | Không có hash được ghi nhận |
+| 04–11/12/2026 (ngày cụ thể chưa lưu) | ChatGPT (model chưa ghi trong log gốc) | Code để thêm một test item vào bảng DynamoDB idp-documents để kiểm tra bảng đã hoạt động. | Đoạn lệnh/code mẫu để thêm test item vào DynamoDB `idp-documents`. | Đối chiếu với bảng `idp-documents` và thao tác test item; lịch sử ghi nhận đã thực hiện test item nhưng không lưu output đầy đủ. | Không có hash được ghi nhận |
+| 04–11/12/2026 (ngày cụ thể chưa lưu) | ChatGPT (model chưa ghi trong log gốc) | Code kiểm thử để ghi một item có mã TEST-LAMBDA-001 vào DynamoDB table idp-documents. | Code kiểm thử ghi item `TEST-LAMBDA-001` vào DynamoDB `idp-documents`. | Đã thực hiện kiểm thử item theo công việc Week 1; không có output/ảnh kết quả đầy đủ trong tài liệu hiện tại để xác nhận thêm. | Không có hash được ghi nhận |
+| 04–11/12/2026 (ngày cụ thể chưa lưu) | ChatGPT (model chưa ghi trong log gốc) | Cách sử dụng Amazon Textract Bulk Document Uploader để kiểm thử AnalyzeDocument với Queries trên 2–3 biểu mẫu mô phỏng. | Hướng dẫn sử dụng Bulk Document Uploader và kiểm tra AnalyzeDocument với Queries. | Đã chạy thử trên 3 tài liệu; ghi nhận 9 block `QUERY`, 9 block `QUERY_RESULT` có confidence và tải JSON kết quả. | Không có hash được ghi nhận |
 
 ## Tuần 2 (11/12 - 18/12)
 
 | Ngày | Công cụ / model | Prompt | Phần AI tạo ra | Đã sửa gì, kiểm tra thế nào | Commit |
-|---|---|---|---|---|---|
-| | | | | | |
-
-Dùng Antigravity - Gemini 4 Hydrogen
-Xây dựng giao diện Frontend và Mock API theo API contract v0.8, hỗ trợ upload tài liệu, xử lý đồng bộ/bất đồng bộ, polling, hiển thị kết quả và confidence.
-Rà soát mã nguồn Frontend để đảm bảo đáp ứng API contract và yêu cầu SV2.
-Hướng dẫn kiểm thử quy trình xử lý tài liệu PNG/JPEG và PDF đồng bộ/bất đồng bộ, xác minh các tình huống lỗi HTTP, kiểm tra giao diện Responsive và Browser Console, đồng thời rà soát cú pháp JavaScript và thông tin nhạy cảm trước khi commit.
-Triển khai Real API Transport trong [api-client.js] và thêm test tại [test-api-client.js].
-
-Dùng ChatGPT GPT 6
-Hướng dẫn tạo REST API Gateway trên AWS Console, tạo ba resource bắt buộc, cấu hình các method POST/GET và OPTIONS, thiết lập CORS và triển khai stage prod.
-Hướng dẫn sử dụng AWS CLI để kiểm tra REST API, API ID, resource ID, stage deployment và danh sách resource/method đã tạo.
-Hướng dẫn kiểm thử CORS preflight và gửi HTTP request đến ba endpoint API Gateway bằng PowerShell/curl.exe; phân tích status code và response.
-Kiểm tra cấu hình CORS ở backend, chạy unit test, đóng gói (build) gói triển khai Lambda và kiểm tra tính hợp lệ của tệp ZIP trước khi triển khai.
-Triển khai gói backend đã cập nhật lên tài khoản AWS của SV2, cấu hình các biến môi trường (environment variables) cần thiết, đồng thời kiểm tra việc thực thi Lambda và các phản hồi CORS.
-Cấu hình và kiểm tra các route bắt buộc của API Gateway, tích hợp Lambda Proxy, các phương thức OPTIONS MOCK, quyền gọi hàm (invocation permissions) và việc triển khai trên môi trường production (production stage).
-Kết nối API Client ở frontend với API Gateway đã triển khai; triển khai các luồng tạo tài liệu, tải lên S3 bằng presigned URL, phân tích tài liệu và kiểm tra trạng thái kết quả (result polling) trong khi vẫn duy trì chế độ Mock Mode.
-Kiểm thử quy trình xử lý tài liệu thực tế đi qua API Gateway, S3, Lambda, Textract và DynamoDB; xác minh các phản hồi HTTP và kết quả dữ liệu trích xuất được.
+| 15/12/2026 | Antigravity - Gemini 4 Hydrogen | Xây dựng giao diện Frontend và Mock API theo API contract v0.8, hỗ trợ upload tài liệu, xử lý đồng bộ/bất đồng bộ, polling, hiển thị kết quả và confidence. | Frontend `src/web/`, Mock API và cấu hình mẫu `config.sample.js` cho luồng upload/analyze/polling. | Đối chiếu thư mục `src/web/`, giữ `config.js` local ngoài Git; kiểm tra Mock Mode theo worklog. | 1ac4f67 |
+| 15/12/2026 | Antigravity - Gemini 4 Hydrogen | Rà soát mã nguồn Frontend để đảm bảo đáp ứng API contract và yêu cầu SV2. | Nhận xét rà soát frontend, đối chiếu luồng và cấu trúc với API contract. | Rà soát theo API contract và yêu cầu SV2; kết quả chi tiết từng nhận xét không được lưu riêng. | 1ac4f67 |
+| 15/12/2026 | Antigravity - Gemini 4 Hydrogen | Hướng dẫn kiểm thử quy trình xử lý tài liệu PNG/JPEG và PDF đồng bộ/bất đồng bộ, xác minh các tình huống lỗi HTTP, kiểm tra giao diện Responsive và Browser Console, đồng thời rà soát cú pháp JavaScript và thông tin nhạy cảm trước khi commit. | Các bước kiểm thử PNG/JPEG, PDF async, HTTP errors, responsive, Browser Console, cú pháp JS và kiểm tra credential. | Theo worklog: chạy `node --check`, `test-api-client.js`, `test-ui-mode.js`; kiểm tra Browser Console, responsive và rà credential/private key. | 1ac4f67 |
+| 18/12/2026 | Antigravity - Gemini 4 Hydrogen | Triển khai Real API Transport trong [api-client.js] và thêm test tại [test-api-client.js]. | `src/web/api-client.js`, `src/web/test-api-client.js`; phần khởi tạo Mock/Live mode và test liên quan. | Chạy `test-api-client.js` và `test-ui-mode.js`; cả hai test script được ghi nhận chạy thành công. | db8fa4e |
+| 15/12/2026 | ChatGPT - GPT-6 | Hướng dẫn tạo REST API Gateway trên AWS Console, tạo ba resource bắt buộc, cấu hình các method POST/GET và OPTIONS, thiết lập CORS và triển khai stage prod. | Hướng dẫn cấu hình REST API `idp-sv2-api`, resources, methods, CORS và stage `prod`. | Đối chiếu ba route và method trên AWS Console; stage `prod` đã deploy theo worklog. | 1ac4f67 |
+| 15/12/2026 | ChatGPT - GPT-6 | Hướng dẫn sử dụng AWS CLI để kiểm tra REST API, API ID, resource ID, stage deployment và danh sách resource/method đã tạo. | Các lệnh AWS CLI để kiểm tra API ID, resource ID, deployment và method. | Đối chiếu API ID `33vhdfymn6`, resource/method và stage bằng AWS CLI. | 1ac4f67 |
+| 15/12/2026 | ChatGPT - GPT-6 | Hướng dẫn kiểm thử CORS preflight và gửi HTTP request đến ba endpoint API Gateway bằng PowerShell/curl.exe; phân tích status code và response. | Các lệnh/kiểm tra preflight và HTTP request cho API Gateway. | Gửi preflight/HTTP request bằng PowerShell hoặc `curl.exe`; đối chiếu status code và response. | 1ac4f67 |
+| 17/12/2026 | ChatGPT - GPT-6 | Kiểm tra cấu hình CORS ở backend, chạy unit test, đóng gói (build) gói triển khai Lambda và kiểm tra tính hợp lệ của tệp ZIP trước khi triển khai. | Hướng dẫn kiểm tra CORS backend, test và build gói Lambda. | Đối chiếu cấu hình CORS, chạy unit test và kiểm tra ZIP build trước khi deploy. | db8fa4e |
+| 17/12/2026 | ChatGPT - GPT-6 | Triển khai gói backend đã cập nhật lên tài khoản AWS của SV2, cấu hình các biến môi trường (environment variables) cần thiết, đồng thời kiểm tra việc thực thi Lambda và các phản hồi CORS. | Các bước deploy Lambda `idp-api`, cấu hình environment variables và kiểm tra thực thi. | Kiểm tra cấu hình Lambda và environment variables; xác minh Lambda thực thi trong account SV2. | db8fa4e |
+| 17/12/2026 | ChatGPT - GPT-6 | Cấu hình và kiểm tra các route bắt buộc của API Gateway, tích hợp Lambda Proxy, các phương thức OPTIONS MOCK, quyền gọi hàm (invocation permissions) và việc triển khai trên môi trường production (production stage). | Hướng dẫn cấu hình Lambda Proxy, OPTIONS MOCK, invoke permission và deploy API. | Dùng AWS CLI kiểm tra resource/method và invoke permission; kiểm tra lại stage `prod`. | db8fa4e |
+| 17/12/2026 | ChatGPT - GPT-6 | Kết nối API Client ở frontend với API Gateway đã triển khai; triển khai các luồng tạo tài liệu, tải lên S3 bằng presigned URL, phân tích tài liệu và kiểm tra trạng thái kết quả (result polling) trong khi vẫn duy trì chế độ Mock Mode. | Luồng kết nối API Client với API Gateway, presigned S3 upload, analyze và polling. | Kiểm thử Live E2E JPEG: tạo document, PUT S3 qua presigned URL, analyze và kiểm tra kết quả; giữ khả năng chuyển Mock/Live. | db8fa4e |
+| 17–18/12/2026 | ChatGPT - GPT-6 | Kiểm thử quy trình xử lý tài liệu thực tế đi qua API Gateway, S3, Lambda, Textract và DynamoDB; xác minh các phản hồi HTTP và kết quả dữ liệu trích xuất được. | Kịch bản kiểm thử E2E JPEG/PDF qua API Gateway, S3, Lambda, Textract và DynamoDB. | Đã kiểm thử JPEG E2E và PDF async; PDF nhận HTTP 202, polling GET đến `DONE`. Đối chiếu status/response theo từng bước. | db8fa4e |
 
 ## Tuần 3 (18/12 - 25/12)
 
 | Ngày | Công cụ / model | Prompt | Phần AI tạo ra | Đã sửa gì, kiểm tra thế nào | Commit |
-|---|---|---|---|---|---|
-| | | | | | |
-
-ChatGPT GPT 6
-Hướng dẫn kiểm tra và xác minh CloudWatch Logs, thiết lập Dashboard giám sát Lambda (Invocations, Errors, Duration), tạo CloudWatch Alarms cho Errors và Duration, thực hiện Security Review các dịch vụ AWS hiện có, đồng thời kiểm thử và thu thập evidence đầy đủ.
-Kiểm tra CloudWatch Logs và xác định các sự kiện ghi nhận trong vòng đời xử lý tài liệu.
-Hướng dẫn lọc log theo docId để truy vết quá trình xử lý của một tài liệu.
-Đánh giá ảnh evidence CloudWatch Logs, xác minh các bước tạo tài liệu, phân tích Textract, polling và hoàn thành xử lý.
-Đối chiếu evidence hiện có với yêu cầu structured logging và xác định task đã đủ minh chứng hay chưa.
-Đánh giá ảnh IAM Role và các policy được gắn, xác định mức độ minh chứng cho Least Privilege.
-Kiểm tra evidence S3 về Block Public Access, Versioning và Encryption at Rest.
-Hướng dẫn chụp minh chứng S3 CORS và kiểm tra cấu hình truy cập.
-Hướng dẫn thu thập evidence Encryption in Transit cho API Gateway và S3 thông qua HTTPS.
+| 21/12/2026 | ChatGPT - GPT-6 | Hướng dẫn kiểm tra và xác minh CloudWatch Logs, thiết lập Dashboard giám sát Lambda (Invocations, Errors, Duration), tạo CloudWatch Alarms cho Errors và Duration, thực hiện Security Review các dịch vụ AWS hiện có, đồng thời kiểm thử và thu thập evidence đầy đủ. | Hướng dẫn tổng thể CloudWatch Logs, Dashboard, Alarms và Security Review; các bước kiểm tra và thu thập evidence. | Đối chiếu hướng dẫn với log group `/aws/lambda/idp-api`, dashboard, alarm và evidence. Không ghi nhận thay đổi code trong commit SV2. | a7512a8; 0d9cba1 |
+| 21/12/2026 | ChatGPT - GPT-6 | Kiểm tra CloudWatch Logs và xác định các sự kiện ghi nhận trong vòng đời xử lý tài liệu. | Các bước đọc CloudWatch Logs và nhận diện event trong vòng đời xử lý document. | Lọc log theo `docId`, đối chiếu event trong cùng một document. | a7512a8; 0d9cba1 |
+| 21/12/2026 | ChatGPT - GPT-6 | Hướng dẫn lọc log theo docId để truy vết quá trình xử lý của một tài liệu. | Cách lọc log theo `docId` để truy vết một tài liệu. | Kiểm tra chuỗi event `create`, `analyze`, `get.lease`, `get.poll`, `get.done` trong CloudWatch Logs. | a7512a8; 0d9cba1 |
+| 21/12/2026 | ChatGPT - GPT-6 | Đánh giá ảnh evidence CloudWatch Logs, xác minh các bước tạo tài liệu, phân tích Textract, polling và hoàn thành xử lý. | Đánh giá ảnh log và đối chiếu chuỗi sự kiện create/analyze/polling/done. | Đối chiếu nội dung ảnh `01-cloudwatch-logs-docid.jpg` với log thực tế. | a7512a8; 0d9cba1 |
+| 21/12/2026 | ChatGPT - GPT-6 | Đối chiếu evidence hiện có với yêu cầu structured logging và xác định task đã đủ minh chứng hay chưa. | Đối chiếu structured logging với evidence hiện có. | Kiểm tra ảnh evidence và commit monitoring; chỉ kết luận theo những event nhìn thấy. | a7512a8; 0d9cba1 |
+| 24/12/2026 | ChatGPT - GPT-6 | Đánh giá ảnh IAM Role và các policy được gắn, xác định mức độ minh chứng cho Least Privilege. | Đánh giá mức độ evidence IAM Role/policies và giới hạn xác minh Least Privilege. | Đối chiếu ảnh `12-iam-role-policies.jpg`; ghi nhận `iam:GetPolicy` bị explicit deny, không kết luận đã xác minh đầy đủ Least Privilege. | b80c181 |
+| 24/12/2026 | ChatGPT - GPT-6 | Kiểm tra evidence S3 về Block Public Access, Versioning và Encryption at Rest. | Đối chiếu ảnh cấu hình S3 Block Public Access, Versioning và Encryption at Rest. | Đối chiếu ảnh Console với Block Public Access, Versioning và SSE-S3. | b80c181 |
+| 24/12/2026 | ChatGPT - GPT-6 | Hướng dẫn chụp minh chứng S3 CORS và kiểm tra cấu hình truy cập. | Các bước kiểm tra/chụp cấu hình CORS của bucket S3. | Kiểm tra CORS bucket: origin local, PUT/GET, header Content-Type và max-age 600. | b80c181 |
+| 24/12/2026 | ChatGPT - GPT-6 | Hướng dẫn thu thập evidence Encryption in Transit cho API Gateway và S3 thông qua HTTPS. | Các bước thu thập evidence HTTPS cho API Gateway và S3 PUT qua presigned URL. | Đối chiếu API Gateway HTTPS, request PUT HTTP 200, cấu hình SigV4 và `PRESIGN_EXPIRES=900`; ghi nhận 15 phút khác profile 5 phút trong TASKS, không tự ý sửa. | b80c181 |
 
 ## Tuần 4 (25/12 - 01/01)
 
+Chưa điền: cập nhật sau khi thực hiện task Week 4. Không ghi prompt, ngày, output hoặc commit trước khi có hoạt động thực tế.
+
 | Ngày | Công cụ / model | Prompt | Phần AI tạo ra | Đã sửa gì, kiểm tra thế nào | Commit |
-|---|---|---|---|---|---|
-| | | | | | |
+|  |  |  |  |  |  |
