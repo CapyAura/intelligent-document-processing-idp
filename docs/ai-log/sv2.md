@@ -50,4 +50,5 @@ File này của riêng bạn, không ai sửa vào. Copy nguyên bảng vào for
 Chưa điền: cập nhật sau khi thực hiện task Week 4. Không ghi prompt, ngày, output hoặc commit trước khi có hoạt động thực tế.
 
 | Ngày | Công cụ / model | Prompt | Phần AI tạo ra | Đã sửa gì, kiểm tra thế nào | Commit |
-|  |  |  |  |  |  |
+| 29/12/2026 | ChatGPT - GPT-6 | hướng dẫn tôi làm phần cost per document | Hướng dẫn thống kê số tài liệu xử lý thành công từ DynamoDB table `idp-documents`; cung cấp lệnh AWS CLI Scan lọc theo `status = DONE` và `createdAt`; hướng dẫn xác định chi phí và tính Cost per Document. | Chạy lệnh AWS CLI trên tài khoản SV2, nhận kết quả `Count = 6`, `ScannedCount = 9`. Xác định 6 item DONE trong khoảng thời gian 04/12/2026–29/12/2026. Kết quả đếm dựa trên `createdAt` và trạng thái tại thời điểm Scan. | Chưa commit |
+| 29/12/2026 | ChatGPT - GPT-6 | hướng dẫn tôi cách tải | Hướng dẫn tải báo cáo CSV từ AWS Cost Explorer và kiểm tra file chi phí. | Tải file `costs.csv` từ Cost Explorer. Đối chiếu nội dung CSV, xác định tổng chi phí là `0.2508279368 USD`; không cộng trùng dòng `Service total` và dòng ngày `2026-12-04` vì chúng thể hiện cùng tổng chi phí. Tính Cost per Document tạm thời bằng `0.2508279368 / 6 = 0.0418046561 USD/tài liệu`. Chi phí là số liệu theo phạm vi Region đã lọc, chưa xác minh là chi phí riêng của IDP. | Chưa commit |
