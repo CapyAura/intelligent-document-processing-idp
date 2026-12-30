@@ -1,0 +1,7 @@
+scenario,input_file,input_bytes,api,route,query_count,region,timestamp,error_code,error_http_status,error_message,calls,outcome,note
+bad_format_txt,not-a-document.txt,45,AnalyzeDocument,sync,1,us-east-1,2026-12-30T12:07:32.919Z,UnsupportedDocumentException,400,Request has unsupported document format,1,error,
+bad_format_fake_pdf,fake-document.pdf,61,AnalyzeDocument,sync,1,us-east-1,2026-12-30T12:07:35.033Z,UnsupportedDocumentException,400,Request has unsupported document format,1,error,
+empty_file,empty-file.pdf,0,AnalyzeDocument,sync,1,us-east-1,2026-12-30T12:07:37.132Z,UnsupportedDocumentException,400,Request has unsupported document format,1,error,
+sync_multipage,synthetic-2page.pdf,1675,AnalyzeDocument,sync,1,us-east-1,2026-12-30T12:07:39.164Z,UnsupportedDocumentException,400,Request has unsupported document format,1,error,
+query_limit_sync,synthetic-1page.pdf,1069,AnalyzeDocument,sync,16,us-east-1,2026-12-30T12:07:41.231Z,InvalidParameterException,400,Number of queries exceeds limit.,1,error,
+query_limit_async,synthetic-2page.pdf,1675,StartDocumentAnalysis,async,31,us-east-1,2026-12-30T12:07:42.821Z,JobFailed,,INVALID_REQUEST_PARAMETER,3,error,job c94ac7c2f71efe3d09f7fb45989678075a6ccce0993fb39d706f8598391f3ee8 FAILED

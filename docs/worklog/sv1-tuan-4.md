@@ -4,7 +4,7 @@
 - Tuần 4: 25/12/2026 - 01/01/2027
 - Phạm vi: rà ground truth, chốt research question và protocol benchmark Queries so với FORMS
 
-Giờ ghi theo ước lượng kế hoạch trong `docs/TASKS.md` (task 1: 2 giờ).
+Giờ ghi theo ước lượng kế hoạch trong `docs/TASKS.md` (task 1: 2 giờ, task 2: 1.5 giờ).
 
 | Ngày | Việc đã làm | Giờ | Dịch vụ / tài nguyên | Bằng chứng | Lỗi gặp và cách sửa |
 |------|-------------|-----|----------------------|------------|---------------------|
@@ -13,5 +13,6 @@ Giờ ghi theo ước lượng kế hoạch trong `docs/TASKS.md` (task 1: 2 gi�
 | 28/12/2026 | Rà kết quả align: 31 nhóm (file, field) trùng tên, 62 slot, 10 file, 3 loại; 1 nhóm trùng giá trị hoàn toàn (`service-contract-02.pdf` / `company_name`); không có cặp GT nào chỉ khác hoa/thường hoặc khoảng trắng; 1 slot không chấm được (`lease-agreement-01.pdf` / `lessee_address`) | 0.25 | Tài liệu, Python | `benchmark/alias-mapping.md`, `benchmark/gt-aligned.csv` | Không |
 | 28/12/2026 | Dựng `benchmark/forms-key-map.csv`: 50 nhãn key FORMS thô từ `samples/make_samples.py` sang 50 field, 1:1; ghi cách chuẩn hoá key (NFKC, trim, gộp khoảng trắng, bỏ dấu `:` cuối, lowercase). Đối chiếu 2 raw tuần 2 với GT và phát hiện query async không gửi `Pages` nên chỉ chấm trang 1 | 0.25 | Python, tài liệu | `benchmark/forms-key-map.csv`, mục 6 protocol | Raw `employment-contract-01.pdf` có đủ 18/18 giá trị GT trong text nhưng chỉ 13/18 query trả lời; kiểm tài liệu AWS `Query.Pages` thấy mặc định trang 1, ghi `Pages: ["*"]` cho PDF nhiều trang trong protocol |
 | 28/12/2026 | Viết `docs/benchmark/protocol.md` đủ 13 mục (research question, mẫu, align, chuẩn hoá, phân loại và công thức, chấm Queries, chấm FORMS, confidence, latency, quy trình chạy, kịch bản lỗi, giới hạn, kết quả rà) | 0.5 | Tài liệu, Git | `docs/benchmark/protocol.md` | Không |
+| 30/12/2026 | Đo Queries trên AWS Textract cho 30 mẫu: 20 file sync, 10 file async gửi `Pages: ["*"]`; chấm offline từ raw ra accuracy 307/319 (96.2%), coverage 313/319 (98.1%), 6 slot sai, 6 slot trống; confidence ngưỡng 80, latency sync mean 2.69 s, async mean 7.97 s; 6 kịch bản lỗi và một vòng tải thử 5 request song song; phân tích kết quả trong báo cáo | 1.5 | AWS Textract (AnalyzeDocument, StartDocumentAnalysis, GetDocumentAnalysis), S3, IAM LabRole | `benchmark/results/queries-summary.md`, `benchmark/results/*.csv`, `evidence/w4/sv1/raw/queries/`, `evidence/w4/sv1/error-inputs/`, `s3://idp-docs-382009256711/benchmark/raw/queries/`, `docs/benchmark/results-queries.md` | Lần chạy đầu dừng với `KeyError: 'input_s3_key'` trong `build_raw`; sửa thành `item["s3_input_key"]` (commit 53eff32) rồi chạy lại, một job async của lượt lỗi không đếm được số lần gọi. Upload raw `lease-agreement-02.pdf` lên S3 bị ConnectionClosedError; upload tay, dòng timing để trống `raw_s3_key`. Lượt kịch bản lỗi đầu gửi 0 query nên 4 kịch bản bị misfire; sửa `error_scenarios.py` gửi kèm 1 query hợp lệ rồi chạy lại, giữ bảng misfire |
 
-**Tổng: 2.0 giờ**
+**Tổng: 3.5 giờ**

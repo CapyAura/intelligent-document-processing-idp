@@ -1,0 +1,21 @@
+{
+  "round": 1,
+  "concurrency": 5,
+  "files": [
+    "leave-application-02.pdf",
+    "payment-request-01.pdf",
+    "service-contract-01.pdf",
+    "staff-id-replacement-02.pdf",
+    "student-confirmation-01.pdf"
+  ],
+  "region": "us-east-1",
+  "account_id": "382009256711",
+  "started_at": "2026-12-30T12:06:01.894Z",
+  "finished_at": "2026-12-30T12:06:06.513Z",
+  "wall_seconds": 4.6138,
+  "request_count": 5,
+  "ok_count": 5,
+  "error_count": 0,
+  "throttled_count": 0,
+  "stop_reason": "hoan tat mot vong"
+}
