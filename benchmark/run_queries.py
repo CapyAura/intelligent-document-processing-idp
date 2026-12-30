@@ -268,7 +268,7 @@ def build_raw(ctx, item, queries, result, args, raw_local, raw_s3_key, request_i
         "region": ctx["region"],
         "account_id": ctx["account_id"],
         "bucket": ctx["bucket"],
-        "input_s3_key": item["input_s3_key"],
+        "input_s3_key": item["s3_input_key"],
         "raw_local": str(raw_local.relative_to(ROOT)).replace("\\", "/") if raw_local.is_relative_to(ROOT) else str(raw_local),
         "raw_s3_key": raw_s3_key,
         "started_at": result["started_at"],
