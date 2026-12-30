@@ -683,6 +683,9 @@ def render_report(ctx):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Cham diem Queries tu raw Textract (offline).")
     parser.add_argument("--raw-dir", default=str(DEFAULT_RAW_DIR))
     parser.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR))

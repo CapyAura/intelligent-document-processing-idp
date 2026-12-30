@@ -324,6 +324,9 @@ def plan_table(plan):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Do Queries tren AWS Textract (khong retry).")
     parser.add_argument("--region", default=None)
     parser.add_argument("--bucket", default=None)
