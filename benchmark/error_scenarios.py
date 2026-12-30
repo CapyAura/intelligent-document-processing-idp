@@ -80,10 +80,13 @@ def ensure_inputs():
     if not two.exists():
         make_pdf(two, 2)
     return {
-        "bad_format_txt": (txt, "sync", 0),
-        "bad_format_fake_pdf": (fake, "sync", 0),
-        "empty_file": (empty, "sync", 0),
-        "sync_multipage": (two, "sync", 0),
+        # FeatureTypes QUERIES bat buoc phai co QueriesConfig, thieu thi Textract
+        # tra loi ve hinh dang request chu khong phai ve file. Vi vay moi kich ban
+        # gui kem 1 query hop le de loi thu duoc la loi that cua file/dinh dang.
+        "bad_format_txt": (txt, "sync", 1),
+        "bad_format_fake_pdf": (fake, "sync", 1),
+        "empty_file": (empty, "sync", 1),
+        "sync_multipage": (two, "sync", 1),
         "query_limit_sync": (one, "sync", 16),
         "query_limit_async": (two, "async", 31),
     }
