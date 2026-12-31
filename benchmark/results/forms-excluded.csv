@@ -1,0 +1,2 @@
+file,doc_type,alias,occurrence_index,field,page,note,raw_file
+lease-agreement-01.pdf,lease-agreement,lessee_address,2,address,,GT chỉ có một dòng address (lessor); mẫu không có dòng địa chỉ lessee nên không có đáp án chuẩn cho lessee_address,evidence/w4/sv1/raw/forms/lease-agreement-01.pdf.json

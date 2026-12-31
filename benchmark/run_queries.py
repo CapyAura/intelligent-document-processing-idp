@@ -98,14 +98,20 @@ def upload_file(s3, bucket, key, path):
     )
 
 
-def run_sync(textract, bucket, item, queries):
+def _feature_kwargs(feature, queries):
+    kwargs = {"FeatureTypes": [feature]}
+    if queries is not None:
+        kwargs["QueriesConfig"] = {"Queries": queries}
+    return kwargs
+
+
+def run_sync(textract, bucket, item, queries, feature="QUERIES"):
     started_at = utc_now_iso()
     t_start = time.perf_counter()
     api_calls = 1
     resp = textract.analyze_document(
         Document={"S3Object": {"Bucket": bucket, "Name": item["s3_input_key"]}},
-        FeatureTypes=["QUERIES"],
-        QueriesConfig={"Queries": queries},
+        **_feature_kwargs(feature, queries),
     )
     t_end = time.perf_counter()
     finished_at = utc_now_iso()
@@ -121,7 +127,7 @@ def run_sync(textract, bucket, item, queries):
     }
 
 
-def run_async(textract, bucket, item, queries, timeout, poll_interval):
+def run_async(textract, bucket, item, queries, timeout, poll_interval, feature="QUERIES"):
     started_at = utc_now_iso()
     t_start = time.perf_counter()
     api_calls = 0
@@ -131,8 +137,7 @@ def run_async(textract, bucket, item, queries, timeout, poll_interval):
         api_calls += 1
         start = textract.start_document_analysis(
             DocumentLocation={"S3Object": {"Bucket": bucket, "Name": item["s3_input_key"]}},
-            FeatureTypes=["QUERIES"],
-            QueriesConfig={"Queries": queries},
+            **_feature_kwargs(feature, queries),
         )
         job["job_id"] = start["JobId"]
         step = "poll"
@@ -240,16 +245,18 @@ def error_result(exc, step, api_calls, started_at, t_start, job=None):
     }
 
 
-def run_one(ctx, item, queries, args):
+def run_one(ctx, item, queries, args, feature="QUERIES"):
     textract = ctx["textract"]
     bucket = ctx["bucket"]
     started_at = utc_now_iso()
     t_start = time.perf_counter()
     try:
         if item["route"] == "sync":
-            result = run_sync(textract, bucket, item, queries)
+            result = run_sync(textract, bucket, item, queries, feature=feature)
         else:
-            result = run_async(textract, bucket, item, queries, args.async_timeout, args.poll_interval)
+            result = run_async(
+                textract, bucket, item, queries, args.async_timeout, args.poll_interval, feature=feature
+            )
     except (aws_common.ClientError, aws_common.BotoCoreError) as exc:
         result = error_result(exc, "analyze" if item["route"] == "sync" else "start", 1, started_at, t_start)
     return result

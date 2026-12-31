@@ -119,7 +119,7 @@ def load_raw_doc(path):
     return meta, response["Blocks"]
 
 
-def resolve_raw_map(raw_dir, raw_map_path, sample_files):
+def resolve_raw_map(raw_dir, raw_map_path, sample_files, feature="QUERIES"):
     """Tra ve {sample_file: Path}, warnings, so raw bi bo qua."""
     mapping_override = {}
     if raw_map_path:
@@ -133,8 +133,8 @@ def resolve_raw_map(raw_dir, raw_map_path, sample_files):
         if meta.get("label") == "probe":
             skipped.append(path.name)
             continue
-        if meta.get("feature") not in (None, "QUERIES"):
-            raise ScoreError(f"{path.name}: feature = {meta.get('feature')}, khong phai QUERIES")
+        if meta.get("feature") not in (None, feature):
+            raise ScoreError(f"{path.name}: feature = {meta.get('feature')}, khong phai {feature}")
         target = None
         if path.name in mapping_override:
             target = mapping_override[path.name]
@@ -169,8 +169,8 @@ def check_gt_modes(gt_rows):
         raise ScoreError("comparison_mode lech config: " + "; ".join(errors[:5]))
 
 
-def load_timing(out_dir):
-    path = Path(out_dir) / TIMING_CSV_NAME
+def load_timing(out_dir, csv_name=TIMING_CSV_NAME):
+    path = Path(out_dir) / csv_name
     if not path.is_file():
         return None
     return read_csv_rows(path)
@@ -686,13 +686,27 @@ def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
-    parser = argparse.ArgumentParser(description="Cham diem Queries tu raw Textract (offline).")
-    parser.add_argument("--raw-dir", default=str(DEFAULT_RAW_DIR))
+    parser = argparse.ArgumentParser(description="Cham diem Textract tu raw (offline): Queries hoac FORMS.")
+    parser.add_argument("--feature", choices=["queries", "forms"], default="queries")
+    parser.add_argument("--raw-dir", default=None, help="Mac dinh: evidence/w4/sv1/raw/<feature>")
     parser.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR))
     parser.add_argument("--raw-map", default=None, help="JSON {ten_file_raw: ten_file_mau}")
     parser.add_argument("--allow-partial", action="store_true", help="Cham mot phan (kiem thu), khong du 30 file")
+    parser.add_argument("--pairs-out", default=None, help="FORMS: file ghep cap (mac dinh benchmark/forms-pairs.csv)")
+    parser.add_argument("--ack-first5-warnings", action="store_true",
+                        help="FORMS: van cham tiep khi kiem 5 cap dau lech forms-key-map.csv")
     args = parser.parse_args(argv)
 
+    if args.feature == "forms":
+        import forms_score
+
+        return forms_score.run_forms_score(args)
+    if args.raw_dir is None:
+        args.raw_dir = str(DEFAULT_RAW_DIR)
+    return _run_queries_score(args)
+
+
+def _run_queries_score(args):
     from aws_common import utc_now_iso  # chi dung ham thoi gian, khong goi AWS
 
     out_dir = Path(args.out_dir)
